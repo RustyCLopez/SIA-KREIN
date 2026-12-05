@@ -1,0 +1,6 @@
+@extends('layouts.app')
+@section('title','AI Assessments')
+@section('content')
+<div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="page-title">AI Solar Assessments</h2><p class="text-muted">Preliminary sizing and savings estimates.</p></div><a href="{{ route('assessments.create') }}" class="btn btn-solar">＋ New Assessment</a></div>
+<div class="panel table-responsive"><table class="table align-middle"><thead><tr><th>Customer</th><th>Request</th><th>Daily kWh</th><th>Suggested kW</th><th>Battery</th><th>Payback</th><th>Bill</th><th>Date</th></tr></thead><tbody>@forelse($assessments as $a)<tr><td>{{ $a->customer->full_name }}</td><td>{{ $a->request_type }}</td><td>{{ $a->daily_kwh }}</td><td>{{ $a->recommended_kw }} kW</td><td>{{ $a->battery_kwh }} kWh</td><td>{{ $a->payback_years ?? '—' }} yrs</td><td>@if($a->bill_file_path)<a href="{{ route('assessments.bill',$a) }}">Download bill</a>@else<span class="text-muted">Not uploaded</span>@endif</td><td>{{ $a->created_at->format('M d, Y') }}</td></tr>@empty<tr><td colspan="8" class="text-center text-muted">No assessments saved.</td></tr>@endforelse</tbody></table>{{ $assessments->links() }}</div>
+@endsection

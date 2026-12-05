@@ -1,0 +1,27 @@
+SOLARMANAGE - FIXED LARAVEL PROJECT
+
+1. Open this solar-manage folder in VS Code (it must contain artisan and composer.json).
+2. Copy your existing .env into this folder. Do not share your .env publicly.
+3. In .env, ensure these values are set:
+   APP_NAME=SolarManage
+   APP_URL=http://127.0.0.1:8000
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=solar_manage
+   DB_USERNAME=root
+   DB_PASSWORD=
+   SESSION_DRIVER=file
+   CACHE_STORE=file
+   QUEUE_CONNECTION=sync
+4. Create the solar_manage database in phpMyAdmin.
+5. Run:
+   php artisan key:generate   (only if APP_KEY is blank)
+   php artisan optimize:clear
+   php artisan migrate --seed
+   php artisan serve
+6. Open http://127.0.0.1:8000/register and create the first user account.
+7. Log in at http://127.0.0.1:8000/login.
+
+This ZIP intentionally does not contain your .env, local SQLite database, node_modules, or uploaded customer bill files.
+It includes the installed Composer vendor folder and compiled Vite assets.

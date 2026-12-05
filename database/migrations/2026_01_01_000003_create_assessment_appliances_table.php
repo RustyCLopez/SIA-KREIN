@@ -1,0 +1,3 @@
+<?php
+use Illuminate\Database\Migrations\Migration; use Illuminate\Database\Schema\Blueprint; use Illuminate\Support\Facades\Schema;
+return new class extends Migration { public function up(): void { Schema::create('assessment_appliances', function(Blueprint $table){ $table->id(); $table->foreignId('solar_assessment_id')->constrained('solar_assessments')->cascadeOnDelete(); $table->string('name'); $table->decimal('watts',10,2); $table->unsignedInteger('quantity')->default(1); $table->decimal('hours_per_day',5,2); $table->boolean('is_planned')->default(false); $table->timestamps(); }); } public function down(): void { Schema::dropIfExists('assessment_appliances'); } };
