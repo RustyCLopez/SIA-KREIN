@@ -1,30 +1,31 @@
 @extends('layouts.app')
-
-
-<!-- @section('title', 'Solar Assessment') -->
  @section('title', ($assessmentMode ?? 'ai') === 'regular'
     ? 'Regular Solar Assessment'
     : 'AI-Assisted Solar Assessment')
 
+@push('styles')<link href="{{ asset('css/operations-assessment.css') }}" rel="stylesheet">@endpush
 @section('content')
-<div class="mb-3">
-    <h2 class="page-title">
+<div class="assessment-page">
+<div class="assessment-page-heading">
+    <div><div class="assessment-eyebrow">SOLAR PLANNING / NEW ASSESSMENT</div>
+    <h1 class="page-title">
     {{ ($assessmentMode ?? 'ai') === 'regular'
         ? 'Regular Solar Assessment'
         : 'AI-Assisted Solar Assessment' }}
-</h2>
-    <p class="text-muted">
+</h1>
+    <p class="assessment-page-description">
         Enter the customer's electricity information to generate a preliminary solar system estimate.
-    </p>
+    </p></div>
+    <a href="{{ route('assessments.index') }}" class="assessment-back-link">← Back to assessments</a>
 </div>
 
 <form method="POST" action="{{ route('assessments.store') }}"
-      id="assessmentForm" enctype="multipart/form-data">
+      id="assessmentForm" class="assessment-form" enctype="multipart/form-data">
     @csrf
 <input type="hidden" name="assessment_mode"
     value="{{ $assessmentMode ?? 'ai' }}">
     {{-- 1. CUSTOMER AND ELECTRIC BILL --}}
-    <div class="panel mb-3">
+    <div class="panel assessment-form-panel mb-3">
         <h5>1. Customer and Electric Bill</h5>
         <p class="hint">
             Enter actual bill consumption when available. If the bill is unavailable,
@@ -100,13 +101,15 @@
 
             <div class="col-md-12">
                 <label class="form-label">What does the customer want? *</label>
-                <select name="request_type" class="form-select" required>
+                <select name="request_type" id="requestType" class="form-select" required>
                     @foreach(['New solar installation','Add an appliance','Expand existing system','High electricity bill','Bill copy request','Maintenance / troubleshooting','General inquiry'] as $v)
                         <option value="{{ $v }}" @selected(old('request_type') == $v)>
                             {{ $v }}
                         </option>
                     @endforeach
                 </select>
+                <div class="form-text">Choosing Maintenance / troubleshooting opens the maintenance form for this customer.</div>
+                <noscript><button class="btn btn-outline-primary mt-2" type="submit" formnovalidate>Continue to Maintenance</button></noscript>
             </div>
         </div>
     </div>
@@ -115,7 +118,7 @@
 
 @if(($assessmentMode ?? 'ai') === 'ai')
 
-<div class="panel mb-3">
+<div class="panel assessment-form-panel mb-3">
     <h5>2. Appliances</h5>
 
     <p class="hint">
@@ -125,6 +128,7 @@
 
     <div id="applianceRows"></div>
 
+    <div class="assessment-actions">
     <button type="button"
         class="btn btn-outline-primary btn-sm"
         id="addAppliance">
@@ -136,9 +140,10 @@
         id="aiAssistance">
         ✨ Ask AI for Assistance
     </button>
+    </div>
 
     <div id="aiResult"
-        class="alert alert-info mt-3 d-none"
+        class="alert alert-info mt-3 d-none" role="status" aria-live="polite"
         style="white-space: pre-wrap;">
     </div>
 </div>
@@ -146,23 +151,23 @@
 @endif
 
     {{-- 3. SITE AND SYSTEM TYPE --}}
-    <div class="panel mb-3">
+    <div class="panel assessment-form-panel mb-3">
         <h5>3. Site and System Type</h5>
 
         <div class="row g-3">
             <div class="col-md-4">
                 <label class="form-label">Utility connection</label>
                 <select name="utility_connected" class="form-select">
-                    <option value="1">Yes, connected</option>
-                    <option value="0">No connection</option>
+                    <option value="1" @selected(old('utility_connected', '1') == '1')>Yes, connected</option>
+                    <option value="0" @selected(old('utility_connected', '1') == '0')>No connection</option>
                 </select>
             </div>
 
             <div class="col-md-4">
                 <label class="form-label">Needs power during blackouts?</label>
                 <select name="backup_required" class="form-select">
-                    <option value="0">No</option>
-                    <option value="1">Yes</option>
+                    <option value="0" @selected(old('backup_required', '0') == '0')>No</option>
+                    <option value="1" @selected(old('backup_required', '0') == '1')>Yes</option>
                 </select>
             </div>
 
@@ -170,7 +175,7 @@
                 <label class="form-label">System type *</label>
                 <select name="system_type" class="form-select" required>
                     @if(($assessmentMode ?? 'ai') === 'ai')
-                        <option value="AI Recommended">AI Recommended</option>
+                        <option value="AI Recommended" @selected(old('system_type', 'AI Recommended') === 'AI Recommended')>AI Recommended</option>
                     @endif
                     <option value="Grid Tie" @selected(old('system_type') === 'Grid Tie')>Grid Tie</option>
                     <option value="Hybrid" @selected(old('system_type') === 'Hybrid')>Hybrid</option>
@@ -181,7 +186,7 @@
     </div>
 
     {{-- 4. SYSTEM SIZING INPUTS --}}
-    <div class="panel mb-3">
+    <div class="panel assessment-form-panel mb-3">
         <h5>4. System Sizing Information</h5>
         <p class="hint">
             These details help calculate the solar panels, inverter, and battery.
@@ -217,7 +222,7 @@
             <div class="col-md-6">
                 <label class="form-label">Backup duration (hours)</label>
                 <input type="number" name="backup_hours"
-                    class="form-control" min=".01" max="24" step=".5"
+                    class="form-control" min=".01" max="24" step=".01"
                     value="{{ old('backup_hours') }}"
                     placeholder="e.g. 4">
             </div>
@@ -225,15 +230,15 @@
             <div class="col-md-6">
                 <label class="form-label">Battery depth of discharge</label>
                 <select name="battery_dod" class="form-select">
-                    <option value="0.80">80% (default assumption)</option>
-                    <option value="0.90">90%</option>
+                    <option value="0.80" @selected(old('battery_dod', '0.80') === '0.80')>80% (default assumption)</option>
+                    <option value="0.90" @selected(old('battery_dod') === '0.90')>90%</option>
                 </select>
             </div>
         </div>
     </div>
 
     {{-- 5. COMPANY PRICING --}}
-    <div class="panel mb-3">
+    <div class="panel assessment-form-panel mb-3">
         <h5>5. Installation and Equipment Cost</h5>
         <p class="hint">
             Enter your company's current pricing. These are sample values;
@@ -264,6 +269,7 @@
         </div>
     </div>
 
+    <div class="assessment-actions assessment-form-footer">
     <button class="btn btn-solar btn-lg">
         ✨ Generate Assessment
     </button>
@@ -271,11 +277,22 @@
     <a class="btn btn-light btn-lg" href="{{ route('assessments.index') }}">
         Cancel
     </a>
+    </div>
 </form>
+</div>
 @endsection
 
 @push('scripts')
 <script>
+const requestType = document.getElementById('requestType');
+requestType.addEventListener('change', () => {
+    if (requestType.value !== 'Maintenance / troubleshooting') return;
+    const customerId = document.querySelector('[name="customer_id"]').value;
+    const destination = new URL(@json(route('maintenance.index')), window.location.origin);
+    if (customerId) destination.searchParams.set('customer_id', customerId);
+    window.location.assign(destination.toString());
+});
+
 let applianceIndex = 0;
 
 const catalog = {
@@ -292,13 +309,14 @@ const catalog = {
     'Microwave': 1000
 };
 
-function addAppliance(name = 'LED bulb', watts = '') {
+function addAppliance(values = {}) {
     const rowsContainer = document.getElementById('applianceRows');
 
     // The appliance section exists only in AI-Assisted Assessment.
     if (!rowsContainer) return;
 
     const i = applianceIndex++;
+    const name = values.name ?? 'LED bulb';
 
     const options = Object.keys(catalog)
         .map(n => `<option value="${n}" ${n === name ? 'selected' : ''}>${n}</option>`)
@@ -320,7 +338,6 @@ function addAppliance(name = 'LED bulb', watts = '') {
                 <input class="form-control appliance-watts"
                     name="appliances[${i}][watts]"
                     type="number" min=".01" step=".01"
-                    value="${watts || catalog[name] || ''}"
                     placeholder="Unknown">
             </div>
 
@@ -328,15 +345,15 @@ function addAppliance(name = 'LED bulb', watts = '') {
                 <label class="form-label">Quantity</label>
                 <input class="form-control"
                     name="appliances[${i}][quantity]"
-                    type="number" min="1" max="100" value="1" required>
+                    type="number" min="1" max="100" required>
             </div>
 
             <div class="col-md-2">
                 <label class="form-label">Hours/day</label>
                 <input class="form-control"
                     name="appliances[${i}][hours_per_day]"
-                    type="number" min=".01" max="24" step=".25"
-                    value="8" required>
+                    type="number" min=".01" max="24" step=".01"
+                    required>
             </div>
 
             <div class="col-md-2">
@@ -350,7 +367,7 @@ function addAppliance(name = 'LED bulb', watts = '') {
 
             <div class="col-md-1">
                 <button type="button"
-                    class="btn btn-outline-danger remove-row">×</button>
+                    class="btn btn-outline-danger remove-row" aria-label="Remove appliance">×</button>
             </div>
         </div>
     `;
@@ -358,6 +375,11 @@ function addAppliance(name = 'LED bulb', watts = '') {
     rowsContainer.insertAdjacentHTML('beforeend', html);
 
     const row = rowsContainer.lastElementChild;
+    row.querySelector('.appliance-watts').value = Object.prototype.hasOwnProperty.call(values, 'watts')
+        ? (values.watts ?? '') : (catalog[name] ?? '');
+    row.querySelector('[name$="[quantity]"]').value = values.quantity ?? 1;
+    row.querySelector('[name$="[hours_per_day]"]').value = values.hours_per_day ?? 8;
+    row.querySelector('[name$="[is_planned]"]').value = String(values.is_planned ?? '0');
 
     row.querySelector('.appliance-name').addEventListener('change', event => {
         const selectedName = event.target.value;
@@ -374,11 +396,16 @@ const addApplianceButton = document.getElementById('addAppliance');
 
 if (addApplianceButton) {
     addApplianceButton.addEventListener('click', () => {
-        addAppliance('LED bulb');
+        addAppliance();
     });
 
-    // Start with one appliance row in AI-Assisted Assessment.
-    addAppliance('LED bulb');
+    // Restore the submitted rows after validation, including deliberately blank wattage.
+    const previousAppliances = {{ Illuminate\Support\Js::from(old('appliances')) }};
+    if (previousAppliances && typeof previousAppliances === 'object') {
+        Object.values(previousAppliances).filter(row => row && typeof row === 'object').forEach(addAppliance);
+    } else {
+        addAppliance();
+    }
 }
 
 // AI button: the API is called only after an explicit click.
@@ -409,7 +436,7 @@ if (aiButton) {
         aiButton.disabled = true;
         aiButton.textContent = 'Analyzing...';
         resultBox.classList.remove('d-none');
-        resultBox.textContent = 'Please wait. Gemini is reviewing the assessment...';
+        resultBox.textContent = 'Please wait. AI is reviewing the assessment...';
 
         try {
             const response = await fetch(

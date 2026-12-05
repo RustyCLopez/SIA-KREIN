@@ -28,8 +28,12 @@ class SolarAssessmentService
             $systemType = 'grid tie';
         }
 
-        // 2. Calculate appliance consumption.
-        $applianceDailyKwh = collect($data['appliances'] ?? [])->sum(
+        // Existing appliances are already reflected in a bill. Only planned
+        // additions are added to bill consumption to avoid counting them twice.
+        $hasBill = $monthlyKwh > 0 || ($monthlyBill > 0 && $providerRate > 0);
+        $applianceDailyKwh = collect($data['appliances'] ?? [])->filter(
+            fn ($appliance) => ! $hasBill || ! empty($appliance['is_planned'])
+        )->sum(
             function ($appliance) {
                 $watts = (float) ($appliance['watts'] ?? 0);
                 $quantity = (int) ($appliance['quantity'] ?? 0);
@@ -42,18 +46,21 @@ class SolarAssessmentService
         // 3. Determine daily consumption.
         // Actual bill kWh takes priority.
         if ($monthlyKwh > 0) {
-            $dailyKwh = $monthlyKwh / 30;
+            $billDailyKwh = $monthlyKwh / 30;
             $consumptionSource = 'Electricity bill kWh';
         } elseif ($monthlyBill > 0 && $providerRate > 0) {
-            $dailyKwh = ($monthlyBill / $providerRate) / 30;
+            $monthlyKwh = $monthlyBill / $providerRate;
+            $billDailyKwh = $monthlyKwh / 30;
             $consumptionSource = 'Bill amount and provider rate';
         } elseif ($applianceDailyKwh > 0) {
-            $dailyKwh = $applianceDailyKwh;
+            $billDailyKwh = 0;
             $consumptionSource = 'Appliance estimate';
         } else {
-            $dailyKwh = 0;
+            $billDailyKwh = 0;
             $consumptionSource = 'Insufficient information';
         }
+
+        $dailyKwh = $billDailyKwh + $applianceDailyKwh;
 
         // 4. Preliminary solar capacity.
         $peakSunHours = 4.2;
@@ -122,9 +129,9 @@ class SolarAssessmentService
             ? $actualPanelCapacityKw * $installCostPerKw
             : null;
 
-        $batteryCost = ($batteryKwh !== null && $batteryCostPerKwh > 0)
+        $batteryCost = $batteryKwh === 0 ? 0 : (($batteryKwh !== null && $batteryCostPerKwh > 0)
             ? $batteryKwh * $batteryCostPerKwh
-            : null;
+            : null);
 
         $totalCost = ($systemCost !== null && $batteryCost !== null)
             ? $systemCost + $batteryCost + $otherCost
@@ -147,7 +154,11 @@ class SolarAssessmentService
             'system_type' => ucwords($systemType),
             'daily_kwh' => round($dailyKwh, 2),
             'consumption_source' => $consumptionSource,
+            'bill_monthly_kwh' => round($monthlyKwh, 2),
+            'bill_daily_kwh' => round($billDailyKwh, 2),
             'appliance_daily_kwh' => round($applianceDailyKwh, 2),
+            'appliance_monthly_kwh' => round($applianceDailyKwh * 30, 2),
+            'total_monthly_kwh' => round($dailyKwh * 30, 2),
 
             'recommended_kw' => round($recommendedKw, 2),
             'panel_wattage' => $panelWattage,

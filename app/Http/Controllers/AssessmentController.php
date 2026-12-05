@@ -5,10 +5,19 @@ use App\Services\SolarAssessmentService;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use App\Services\GroqService;
+use App\Services\GroqApiException;
 use App\Services\GeminiService;
 use Illuminate\Http\JsonResponse;
 class AssessmentController extends Controller {
  public function index(): View { $assessments=SolarAssessment::with('customer')->latest()->paginate(10); return view('assessments.index',compact('assessments')); }
+ public function createGeneral(): View
+ {
+    return view('assessments.create', [
+        'customers' => Customer::orderBy('full_name')->get(),
+        'assessmentMode' => 'ai',
+    ]);
+ }
 public function create(Customer $customer, string $mode): View
 {
     abort_unless(in_array($mode, ['regular', 'ai'], true), 404);
@@ -30,6 +39,11 @@ public function create(Customer $customer, string $mode): View
 
 public function store(Request $request, SolarAssessmentService $service): RedirectResponse
 {
+    if ($request->input('request_type') === 'Maintenance / troubleshooting') {
+        $data = $request->validate(['customer_id' => 'nullable|exists:customers,id']);
+        return redirect()->route('maintenance.index', isset($data['customer_id']) ? ['customer_id' => $data['customer_id']] : []);
+    }
+
     $data = $request->validate([
         'customer_id' => 'required|exists:customers,id',
 
@@ -82,12 +96,12 @@ public function store(Request $request, SolarAssessmentService $service): Redire
             ]);
     }
 
-    // Calculate using the same engine for all system types.
-    $estimate = $service->estimate($data);
-
     $type = $data['system_type'] === 'AI Recommended'
         ? ($data['backup_required'] ? 'Hybrid' : 'Grid Tie')
         : $data['system_type'];
+
+    // Calculate using the same system type that will be saved.
+    $estimate = $service->estimate(array_merge($data, ['system_type' => $type]));
 
     // Store additional computed details in the existing assumptions field.
     $assumptions = array_merge($estimate['assumptions'], [
@@ -104,6 +118,7 @@ public function store(Request $request, SolarAssessmentService $service): Redire
         'customer_id' => $data['customer_id'],
         'bill_status' => $data['bill_status'],
         'monthly_bill' => $data['monthly_bill'] ?? null,
+        'bill_kwh' => $data['bill_kwh'] ?? null,
         'provider_rate' => $data['provider_rate'] ?? null,
 
         'request_type' => $data['request_type'],
@@ -148,6 +163,7 @@ public function store(Request $request, SolarAssessmentService $service): Redire
         }
         public function aiAssistance(
     Request $request,
+    GroqService $groq,
     GeminiService $gemini
 ): JsonResponse {
 
@@ -164,19 +180,45 @@ public function store(Request $request, SolarAssessmentService $service): Redire
         'appliances.*.hours_per_day' => 'nullable|numeric|min:0|max:24',
     ]);
 
+    $provider = config('services.ai_assistance_provider', 'groq');
+    if (! in_array($provider, ['groq', 'gemini'], true)) {
+        return response()->json(['success' => false, 'message' => 'The AI provider configuration is invalid.'], 503);
+    }
+    if (! config("services.{$provider}.key") || ! config("services.{$provider}.model")) {
+        return response()->json([
+            'success' => false,
+            'message' => 'AI assistance is not configured yet. An administrator must configure the '.ucfirst($provider).' API key and model.',
+        ], 503);
+    }
+
     try {
-        $result = $gemini->assistAssessment($data);
+        $result = $provider === 'gemini' ? $gemini->assistAssessment($data) : $groq->assistAssessment($data);
 
         return response()->json([
             'success' => true,
             'recommendation' => $result,
         ]);
 
+    } catch (\Illuminate\Http\Client\ConnectionException $e) {
+        \Illuminate\Support\Facades\Log::warning('AI assessment connection failed.', ['provider' => $provider]);
+        return response()->json([
+            'success' => false,
+            'message' => 'Could not connect to the AI provider. Check the server internet connection and try again.',
+        ], 503);
+    } catch (GroqApiException $e) {
+        $message = match ($e->getCode()) {
+            401 => 'Groq rejected the API key. Check GROQ_API_KEY in the server configuration.',
+            403 => 'Groq denied access. Check the API key and model access in your Groq account.',
+            429 => 'Groq rate limit reached. Please try again later.',
+            default => 'Groq assistance is temporarily unavailable. Please try again.',
+        };
+        \Illuminate\Support\Facades\Log::warning('Groq assessment request failed.', ['status' => $e->getCode()]);
+        return response()->json(['success' => false, 'message' => $message], 503);
     } catch (\Throwable $e) {
 
         \Illuminate\Support\Facades\Log::error(
-            'Gemini assessment assistance failed.',
-            ['error' => $e->getMessage()]
+            'AI assessment assistance failed.',
+            ['provider' => $provider, 'exception' => get_class($e)]
         );
 
         return response()->json([

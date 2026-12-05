@@ -10,6 +10,10 @@ class QuotationController extends Controller {
  public function index(): View { $quotations=Quotation::with(['customer','assessment','jobOrder'])->latest()->paginate(10); $assessments=SolarAssessment::with('customer')->doesntHave('quotation')->latest()->get(); return view('quotations.index',compact('quotations','assessments')); }
  public function store(Request $request,SolarAssessment $assessment): RedirectResponse {
   $data=$request->validate(['other_cost'=>'nullable|numeric|min:0','valid_until'=>'nullable|date|after_or_equal:today']);
+  if ($assessment->quotation()->exists()) return back()->with('error', 'A quotation already exists for this assessment.');
+  if ($assessment->estimated_system_cost === null || $assessment->estimated_battery_cost === null) {
+   return back()->with('error', 'Create another assessment with complete system and battery sizing and costs before preparing a quotation.');
+  }
   $system=(float)$assessment->estimated_system_cost;
   $battery=(float)$assessment->estimated_battery_cost;
   $other=(float)($data['other_cost']??0);

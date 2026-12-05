@@ -1,9 +1,19 @@
 @extends('layouts.app')
 @section('title','Customers')
+@push('styles')<link rel="stylesheet" href="{{ asset('css/operations-directory.css') }}">@endpush
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="page-title">Customers</h2><p class="text-muted">Manage inquiries, customer details and electricity information.</p></div><a href="{{ route('customers.create') }}" class="btn btn-solar">＋ Add Customer</a></div>
-<form class="row g-2 mb-3"><div class="col-md-4"><input name="search" value="{{ request('search') }}" class="form-control" placeholder="Search name or phone"></div><div class="col-auto"><button class="btn btn-outline-secondary">Search</button></div></form>
-<div class="panel table-responsive"><table class="table align-middle"><thead><tr><th>Customer</th><th>Contact</th><th>Electric Provider</th><th>Monthly Bill</th><th>Status</th><th></th></tr></thead><tbody>
-@forelse($customers as $customer)<tr><td class="fw-semibold">{{ $customer->full_name }}</td><td>{{ $customer->phone }}<br><small class="text-muted">{{ $customer->email }}</small></td><td>{{ $customer->electric_provider ?? '—' }}</td><td>₱{{ number_format($customer->monthly_bill,2) }}</td><td><span class="badge badge-status">{{ $customer->status }}</span></td><td><a class="btn btn-sm btn-outline-primary" href="{{ route('customers.edit',$customer) }}">Edit</a></td></tr>@empty<tr><td colspan="6" class="text-center text-muted py-4">No customers registered.</td></tr>@endforelse
-</tbody></table>{{ $customers->links() }}</div>
+<div class="directory-page">
+    <header class="directory-heading">
+        <div><div class="page-eyebrow">CUSTOMER RECORDS</div><h1 class="page-title">Customers</h1><p>Manage customer details and start a solar assessment.</p></div>
+        <a href="{{ route('customers.create') }}" class="btn btn-solar directory-primary">+ Add Customer</a>
+    </header>
+    <section class="panel directory-panel" aria-labelledby="customer-directory-title">
+        <div class="directory-panel-heading"><div><span class="directory-kicker">YOUR CUSTOMERS</span><h2 id="customer-directory-title">Customer directory</h2><p>Find a customer by name or phone number.</p></div><span class="directory-count">{{ $customers->total() }} {{ $customers->total() === 1 ? 'customer' : 'customers' }}</span></div>
+        <form class="directory-search" role="search"><label class="visually-hidden" for="customer-search">Search name or phone</label><input id="customer-search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search name or phone"><button class="btn btn-outline-primary">Search</button>@if(request('search'))<a class="btn btn-light" href="{{ route('customers.index') }}">Clear</a>@endif</form>
+        <div class="table-responsive directory-table"><table class="table align-middle"><thead><tr><th>Customer</th><th>Contact</th><th>Electric Provider</th><th>Monthly Bill</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+        @forelse($customers as $customer)<tr><td class="directory-name">{{ $customer->full_name }}</td><td>{{ $customer->phone }}<br><small class="text-muted">{{ $customer->email }}</small></td><td>{{ $customer->electric_provider ?? '—' }}</td><td>₱{{ number_format($customer->monthly_bill,2) }}</td><td><span class="badge badge-status">{{ $customer->status }}</span></td><td><div class="directory-actions"><a class="btn btn-sm btn-solar" href="{{ route('customers.assessment-options',$customer) }}">Assess</a><a class="btn btn-sm btn-outline-primary" href="{{ route('customers.edit',$customer) }}">Edit</a></div></td></tr>@empty<tr><td colspan="6" class="directory-empty">{{ request('search') ? 'No customers match your search.' : 'No customers registered yet.' }}</td></tr>@endforelse
+        </tbody></table></div>
+        <div class="directory-pagination">{{ $customers->links() }}</div>
+    </section>
+</div>
 @endsection

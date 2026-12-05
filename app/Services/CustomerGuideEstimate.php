@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Validation\Rule;
+
+class CustomerGuideEstimate
+{
+    public function rules(): array
+    {
+        return [
+            'provider' => ['required', Rule::in(['PANELCO', 'DECORP', 'Other'])],
+            'monthly_bill' => 'required|numeric|gt:0|max:10000000',
+            'provider_rate' => 'required_if:provider,Other|nullable|numeric|gt:0|max:1000',
+            'appliances' => 'nullable|array|max:9',
+            'appliances.*.quantity' => 'nullable|integer|min:0|max:100',
+            'appliances.*.hours' => 'required_with:appliances.*.quantity|numeric|min:0|max:24',
+        ];
+    }
+
+    public function calculate(array $data, SolarAssessmentService $service): array
+    {
+        $rate = match ($data['provider']) {
+            'PANELCO' => (float) config('customer_guide.panelco_rate'),
+            'DECORP' => (float) config('customer_guide.decorp_rate'),
+            default => (float) $data['provider_rate'],
+        };
+        $appliances = [];
+        foreach (config('customer_guide.appliances') as $key => $item) {
+            $quantity = (int) ($data['appliances'][$key]['quantity'] ?? 0);
+            if ($quantity > 0) {
+                $appliances[] = $item + [
+                    'quantity' => $quantity,
+                    'hours_per_day' => (float) $data['appliances'][$key]['hours'],
+                    'is_planned' => true,
+                ];
+            }
+        }
+        $estimate = $service->estimate([
+            'monthly_bill' => $data['monthly_bill'], 'provider_rate' => $rate,
+            'system_type' => 'Grid Tie',
+            'install_cost_per_kw' => config('customer_guide.installation_cost_per_kw'),
+            'appliances' => $appliances,
+        ]);
+
+        return compact('estimate', 'rate', 'appliances');
+    }
+}

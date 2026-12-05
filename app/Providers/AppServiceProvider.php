@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\SolarInquiry;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\View;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +21,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        View::composer(['layouts.app', 'dashboard', 'inquiries.index'], function ($view) {
+            $view->with('newInquiryCount', auth()->check()
+                ? SolarInquiry::where('status', 'New')->count()
+                : 0);
+        });
     }
 }

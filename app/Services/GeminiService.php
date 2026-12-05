@@ -48,8 +48,8 @@ Important:
 - Keep the response simple and organized.
 ";
 
-        $response = Http::timeout(30)->post(
-            "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}",
+        $response = Http::withHeaders(['x-goog-api-key' => $apiKey])->acceptJson()->connectTimeout(8)->timeout(45)->post(
+            'https://generativelanguage.googleapis.com/v1beta/models/'.rawurlencode($model).':generateContent',
             [
                 'contents' => [
                     [
@@ -62,10 +62,7 @@ Important:
         );
 
         if ($response->failed()) {
-            throw new RuntimeException(
-                'Gemini API request failed: ' .
-                $response->json('error.message', 'Unknown API error')
-            );
+            throw new RuntimeException('Gemini API request failed (HTTP '.$response->status().').');
         }
 
         $text = $response->json('candidates.0.content.parts.0.text');

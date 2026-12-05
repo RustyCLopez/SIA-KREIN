@@ -79,3 +79,94 @@ body{background:var(--solar-bg);color:var(--solar-text);font-size:14px}
  .page-title{font-size:22px}
  .workflow-arrow{display:none}
 }
+
+/* Shared visual system for the operations workspace. */
+:root{--solar-navy:#10343b;--solar-navy-2:#1b504c;--solar-blue:#256b68;--solar-gold:#f5c65d;--solar-bg:#f4f7f5;--solar-text:#203d40;--solar-muted:#718783;--solar-border:#dfe9e4}
+body{font-size:14px;line-height:1.55}
+a{color:#246e64}a:focus-visible,button:focus-visible{outline:3px solid #53a589;outline-offset:3px}
+.solar-nav{background:#10343b;box-shadow:0 5px 24px #0f302a1a;min-height:76px}
+.solar-nav .navbar-brand{font-size:19px;letter-spacing:-.6px;margin-right:2rem}
+.solar-nav .brand-sun{display:grid;place-items:center;width:38px;height:38px;background:#ffffff12;border:1px solid #ffffff1c;border-radius:11px;font-size:22px}
+.solar-nav .nav-link{color:#c4d8d2!important;font-size:12px;font-weight:650;padding:.65rem .7rem!important;border-radius:8px;transition:background .15s,color .15s}
+.solar-nav .nav-link:hover,.solar-nav .nav-link.active{background:#ffffff12;color:#ffe1a0!important}
+.solar-nav .navbar-text{color:#f2f8f5;font-weight:600}
+.navbar-menu-label{font-size:12px;font-weight:700;vertical-align:middle;margin-left:5px;color:#e9f4ee}
+/* Tailwind's .collapse hides content; Bootstrap uses it for the menu. */
+.solar-nav .navbar-collapse.collapse{visibility:visible}
+main.container-fluid{max-width:1600px;padding-top:2rem!important;padding-bottom:2rem!important}
+.page-eyebrow,.auth-kicker{color:#a6771b;font-size:10px;letter-spacing:1.8px}
+.page-title{font-size:29px;color:#153b3d;letter-spacing:-1px}
+.btn{font-weight:650;border-radius:9px;transition:background .15s,border-color .15s,box-shadow .15s}
+.btn-solar{background:#174e46;border-color:#174e46;padding:10px 17px;box-shadow:0 4px 12px #174e4619}
+.btn-solar:hover,.btn-solar:focus{background:#23685b;border-color:#23685b}
+.btn-outline-primary{color:#23685b;border-color:#9ec4b7}.btn-outline-primary:hover{background:#23685b;border-color:#23685b}
+.panel,.stat-card{border:1px solid var(--solar-border);border-radius:15px;box-shadow:0 8px 26px #173a310a}
+.panel{padding:23px}.panel h5{font-weight:750;color:#183f3d;letter-spacing:-.3px}.panel-header{margin-bottom:19px}.panel-header h5{font-size:16px;color:#183f3d}.panel-header p{font-size:12px}
+.stat-card{border-top:3px solid #f2c35a;padding:19px 20px;position:relative;overflow:hidden}.stat-card:after{content:"";position:absolute;right:-14px;top:-22px;width:70px;height:70px;border:1px solid #e8f1eb;border-radius:50%;box-shadow:0 0 0 12px #f7faf7}.stat-card-alert{border-top-color:#e19b4b}.stat-label{font-size:12px;color:#667e75}.stat-value{font-size:32px;letter-spacing:-1px;color:#153d3a}.stat-foot{font-size:11px;color:#8a9d95}
+.table>:not(caption)>*>*{border-bottom-color:#edf2ef}.table thead th{font-size:10px;letter-spacing:.08em;color:#8a9d96;padding-top:12px;padding-bottom:12px}.table td{font-size:13px;color:#405c57;padding-top:15px;padding-bottom:15px}.table tbody tr:hover>*{background:#f8fbf8}.table-responsive{overflow-x:auto}
+.status-pill,.badge-status{background:#e7f4ed;color:#276a55;padding:6px 10px;font-size:10px;font-weight:750;border-radius:99px}.mini-progress{background:#edf3ed}.mini-progress span{background:#4b9876}.inventory-alert{border-bottom-color:#edf2ef}.inventory-alert strong{color:#264b43}.inventory-alert>span{color:#976b16;background:#fff5dd}
+.workflow-step{background:#f4f8f4;border-color:#e4eee6;color:#2a5750;padding:10px 13px}.workflow-number{background:#f6d481;color:#3d4b32}.workflow-arrow{color:#aebf9f}
+.form-label{font-size:12px;font-weight:700;color:#526d65}.form-control,.form-select{border-color:#d3e1da;border-radius:9px;font-size:13px;padding:10px 12px;color:#24473f}.form-control:focus,.form-select:focus{border-color:#5fa48a;box-shadow:0 0 0 .2rem #55a28520}.hint{color:#788e85;font-size:12px}.solar-footer{border-top:1px solid #e2ebe5;color:#8a9d95}
+.auth-page{background:radial-gradient(circle at 15% 5%,#265b51 0,transparent 36%),linear-gradient(135deg,#0c2c33,#174940);color:#203d40}.auth-topbar{border-bottom-color:#ffffff20}.auth-brand{letter-spacing:-.5px}.auth-brand .brand-sun{display:grid;place-items:center;width:38px;height:38px;background:#ffffff12;border-radius:11px;font-size:22px}.auth-card{border-radius:20px;box-shadow:0 24px 70px #071e1a55}.auth-visual{background:linear-gradient(150deg,#143c3d,#1d6354)}.auth-visual:before{border-color:#f4c75d65;box-shadow:0 0 0 30px #f4c75d0b,0 0 0 70px #f4c75d0a,0 0 0 115px #f4c75d08}.auth-visual:after{border-color:#c4e0cc80;background:repeating-linear-gradient(90deg,transparent 0 44px,#c4e0cc33 45px 46px),repeating-linear-gradient(0deg,transparent 0 44px,#c4e0cc33 45px 46px)}.auth-visual p{color:#cfe2d9}.auth-title{color:#153b3d}.auth-link,.auth-switch a{color:#237666}.auth-caption{color:#c1d7ce}
+@media(max-width:767px){.page-title{font-size:24px}.panel{padding:18px}.stat-card{padding:15px}.stat-value{font-size:27px}main.container-fluid{padding-top:1.5rem!important}.solar-nav .nav-link{padding:.65rem!important}.auth-shell{margin:22px auto}}
+.inquiry-estimate{background:#f2f8f3;border:1px solid #e1ede5;color:#31544c}.inquiry-estimate strong{color:#17483e}
+.customer-directory-header{margin-bottom:14px}.customer-search{display:flex;align-items:center;gap:8px;max-width:520px}.customer-search .form-control{flex:1;min-width:0}.customer-actions{display:flex;align-items:center;gap:7px;white-space:nowrap}.customer-actions .btn-solar{padding:.35rem .7rem}.directory-pagination:not(:empty){margin-top:16px}.appliance-row{background:#f8fbf8;border:1px solid #e3eee7!important;border-radius:11px;padding:12px!important;margin:0 0 10px}.appliance-row .remove-row{min-width:40px}.assessment-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(max-width:575px){.customer-search{flex-wrap:wrap}.customer-search .form-control{flex-basis:100%}.customer-actions .btn{min-height:36px}.assessment-actions .btn{flex:1 1 auto}}
+
+/* Installation job orders */
+.job-page-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:25px}
+.job-count{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#fff;border:1px solid #e0ebe5;border-radius:11px;color:#6d8580}
+.job-count span,.job-section-label{font-size:10px;font-weight:800;letter-spacing:1.2px;color:#78918a}
+.job-count strong{font-size:18px;line-height:1;color:#1b5049}
+.job-card{padding:0;overflow:hidden}
+.job-card-header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:24px 26px 20px}
+.job-identity{display:flex;align-items:flex-start;gap:14px;min-width:0}
+.job-icon{display:grid;place-items:center;flex:none;width:43px;height:43px;border-radius:12px;background:#eef6f1;color:#246c59;font-size:21px}
+.job-number{color:#8b9d96;font-size:10px;font-weight:800;letter-spacing:1px;overflow-wrap:anywhere}
+.job-customer{font-size:19px;font-weight:800;letter-spacing:-.4px;line-height:1.3;color:#173e3d;margin:4px 0}
+.job-address{color:#718982;font-size:12px;margin:0;overflow-wrap:anywhere}
+.job-badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.job-system-size,.job-status{display:inline-flex;align-items:center;white-space:nowrap;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:750}
+.job-system-size{color:#3f655b;background:#f1f6f2;border:1px solid #e1eee6}
+.job-status{color:#256d55;background:#e5f4ea}
+.job-progress-section{margin:0 26px;padding:18px 20px 15px;background:#f5f9f6;border:1px solid #e7f0e9;border-radius:12px}
+.job-progress-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:12px}
+.job-stage-name{font-size:14px;font-weight:750;color:#204c43;margin-top:3px}
+.job-stage-count{color:#718980;font-size:12px;white-space:nowrap}.job-stage-count strong{color:#235c4f}
+.job-progress{height:8px;background:#dfeae2;border-radius:99px;overflow:hidden}.job-progress .progress-bar{background:#eab94c;border-radius:99px}
+.job-progress-caption{display:flex;justify-content:space-between;gap:10px;color:#91a49b;font-size:10px;margin-top:7px}
+.job-actions-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(230px,1fr);gap:16px;padding:20px 26px}
+.job-action-block,.job-materials-block{border:1px solid #e7eee9;border-radius:12px;padding:17px;background:#fff;min-width:0}
+.job-materials-block{background:#fafcf9}
+.job-action-heading{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+.job-action-icon{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:9px;background:#eaf5ee;color:#277b5e;font-weight:800;font-size:17px}
+.job-material-icon{background:#fff4db;color:#a9791b}
+.job-action-heading h3{font-size:13px;font-weight:800;color:#244d44;margin:0 0 2px}.job-action-heading p{font-size:11px;color:#8a9c94;margin:0}
+.job-stage-form{display:flex;align-items:stretch;gap:9px}.job-stage-form .form-select{min-width:0;flex:1}.job-update-button{white-space:nowrap;flex:none}
+.job-action-hint{font-size:11px;color:#7e928a;margin:10px 0 0;line-height:1.5}.job-action-hint strong{color:#3a6859}
+.job-material-message{display:flex;align-items:flex-start;gap:10px;color:#ad822a;padding:1px 0}.job-material-message>span{font-size:17px;line-height:1.2}.job-material-message strong,.job-material-message small{display:block}.job-material-message strong{font-size:12px;color:#536c60}.job-material-message small{font-size:11px;color:#8a9c94;margin-top:2px}.job-material-success>span,.job-material-success strong{color:#35825e}
+.job-card-footnote{border-top:1px solid #edf2ee;color:#91a49b;font-size:11px;line-height:1.5;padding:13px 26px;margin:0}
+.job-empty{text-align:center;padding:45px 20px}.job-empty .job-icon{margin:0 auto 14px}.job-empty h2{font-size:17px;font-weight:800;color:#244d44}.job-empty p{font-size:12px;color:#80958c;margin-bottom:16px}
+@media(max-width:767px){.job-page-heading{align-items:flex-start}.job-card-header{padding:20px 18px 16px}.job-progress-section{margin:0 18px}.job-actions-grid{grid-template-columns:1fr;padding:16px 18px;gap:12px}.job-card-footnote{padding:12px 18px}.job-badges{justify-content:flex-end}}
+@media(max-width:575px){.job-page-heading{flex-direction:column;align-items:flex-start;gap:12px}.job-count{padding:7px 10px}.job-card-header{flex-wrap:wrap}.job-badges{padding-left:57px}.job-stage-form{flex-direction:column}.job-update-button{width:100%}.job-progress-heading{align-items:flex-start}.job-progress-section{padding:15px}.job-progress-caption{font-size:9px}}
+
+/* Maintenance workspace */
+.maintenance-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:25px}
+.maintenance-count{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#fff;border:1px solid #e0ebe5;border-radius:11px}.maintenance-count span{font-size:10px;font-weight:800;letter-spacing:1px;color:#78918a}.maintenance-count strong{font-size:18px;line-height:1;color:#1b5049}
+.maintenance-form-panel,.maintenance-history,.maintenance-sms-panel{padding:25px 26px}.maintenance-panel-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:22px}.maintenance-panel-heading h2{font-size:16px;font-weight:800;letter-spacing:-.25px;color:#1b4a40;margin:1px 0 4px}.maintenance-panel-heading p{color:#80948c;font-size:12px;margin:0;line-height:1.5}
+.maintenance-icon{display:grid;place-items:center;flex:none;width:39px;height:39px;border-radius:11px;background:#ebf5ee;color:#277b5e;font-size:18px;font-weight:700}.maintenance-icon-gold{background:#fff4db;color:#a9791b}
+.maintenance-section-label{color:#8a9d95;font-size:10px;font-weight:800;letter-spacing:1.1px}.maintenance-section-divider{border-top:1px solid #edf2ee;padding-top:19px;margin-top:4px}.maintenance-form-panel textarea{min-height:94px;resize:vertical}
+.maintenance-form-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid #edf2ee;margin-top:22px;padding-top:18px}.maintenance-form-footer p{font-size:11px;color:#859a90;margin:0}
+.maintenance-sms-panel{max-width:1000px}.maintenance-recipient-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}.maintenance-recipient-grid>div{padding:14px;background:#f5f9f6;border:1px solid #e6f0e9;border-radius:10px;min-width:0}.maintenance-recipient-grid span,.maintenance-recipient-grid strong{display:block}.maintenance-recipient-grid span{font-size:10px;font-weight:700;color:#82998f;margin-bottom:5px}.maintenance-recipient-grid strong{font-size:12px;color:#28544a;overflow-wrap:anywhere}.maintenance-sms-actions{display:flex;flex-wrap:wrap;gap:9px;border-top:1px solid #edf2ee;margin-top:20px;padding-top:18px}
+@media(max-width:767px){.maintenance-heading{align-items:flex-start}.maintenance-form-panel,.maintenance-history,.maintenance-sms-panel{padding:20px 18px}.maintenance-recipient-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:575px){.maintenance-heading{flex-direction:column;align-items:flex-start;gap:12px}.maintenance-count{padding:7px 10px}.maintenance-form-footer .btn{width:100%}.maintenance-sms-actions .btn{flex:1 1 auto}}
+
+.profile-heading{margin-bottom:24px}.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:1200px}.profile-card{padding:25px}.profile-card h2{color:#1b4a40;font-size:16px;font-weight:800}.profile-card header p{font-size:12px;color:#80948c;line-height:1.6}.profile-card label{color:#526d65;font-size:12px;font-weight:700}.profile-card input:not([type=hidden]){border-color:#d3e1da;border-radius:9px;font-size:13px;padding:10px 12px;color:#24473f}.profile-card input:focus{border-color:#5fa48a;box-shadow:0 0 0 .2rem #55a28520;outline:0}.profile-card:not(.profile-danger) form button[type=submit]{background:#174e46;border-radius:9px;letter-spacing:.05em}.profile-card:not(.profile-danger) form button[type=submit]:hover{background:#23685b}.profile-danger{grid-column:1/-1;border-color:#f0dedb}.profile-danger>section>header h2{color:#994539}
+@media(max-width:767px){.profile-grid{grid-template-columns:1fr}.profile-danger{grid-column:auto}.profile-card{padding:20px}}
+
+/* Consistent, locally rendered outline icons. */
+.solar-icon{display:block;flex:none;width:20px;height:20px}
+.brand-sun .solar-icon{width:21px;height:21px}
+.job-icon .solar-icon{width:22px;height:22px}
+.job-action-icon .solar-icon,.job-material-message .solar-icon{width:18px;height:18px}
+.maintenance-icon .solar-icon{width:20px;height:20px}

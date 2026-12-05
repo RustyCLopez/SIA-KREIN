@@ -1,0 +1,67 @@
+/* Dashboard and solar inquiry workspace */
+.overview-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:26px}
+.overview-heading p{color:#728a83;margin:6px 0 0;font-size:13px}
+.overview-primary-action{white-space:nowrap}.overview-primary-action span{font-size:19px;line-height:0;vertical-align:-1px;margin-right:4px}
+.overview-inquiry-notice{display:flex;align-items:center;gap:13px;background:#fff9e9;border:1px solid #f5e4b8;border-radius:13px;padding:13px 16px;margin-bottom:24px}
+.overview-notice-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:10px;background:#f9e7ae;color:#926713;font-size:18px}
+.overview-notice-copy{flex:1;min-width:0}.overview-notice-copy strong,.overview-notice-copy span{display:block}.overview-notice-copy strong{color:#6d5526;font-size:13px}.overview-notice-copy span{color:#9a855d;font-size:11px}
+.overview-section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.overview-section-heading h2,.overview-panel .panel-header h2,.overview-workflow .panel-header h2{font-size:15px;letter-spacing:-.2px;font-weight:800;color:#1d4941;margin:0 0 3px}
+.overview-section-heading p{font-size:11px;color:#899d94;margin:0}
+.overview-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.overview-stat{position:relative;min-width:0;background:#fff;border:1px solid #e1ebe5;border-radius:14px;padding:18px 18px 16px;box-shadow:0 7px 24px #173a310a}
+.overview-stat .stat-label{padding-right:34px;min-height:19px;font-size:11px;font-weight:750}.overview-stat .stat-value{margin:10px 0 2px;font-size:30px}.overview-stat .stat-foot{line-height:1.4}
+.overview-stat-icon{position:absolute;right:15px;top:14px;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#eef7f1;color:#42846c;font-size:16px;font-weight:800}
+.overview-stat-attention .overview-stat-icon{background:#fff4dc;color:#a5751b}
+.overview-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:18px}
+.overview-panel{min-width:0}.overview-panel .panel-header p,.overview-workflow .panel-header p{font-size:11px}
+.overview-panel-link{font-size:11px;font-weight:750;color:#287767;white-space:nowrap;text-decoration:none}.overview-panel-link:hover{text-decoration:underline}
+.overview-empty{padding:32px 15px!important;line-height:1.6}.overview-workflow{margin-top:18px}.overview-workflow .workflow-strip{justify-content:flex-start}.overview-workflow .workflow-step{font-size:11px}
+
+.inquiry-summary{display:flex;align-items:center;gap:8px;border:1px solid #e3eee7;background:#fff;border-radius:10px;padding:10px 14px;color:#82968d;font-size:11px;white-space:nowrap}
+.inquiry-summary strong{color:#285b4d}.inquiry-summary-dot{width:8px;height:8px;background:#e9b84a;border-radius:50%}
+.inquiry-card{padding:0;margin-bottom:16px;overflow:hidden}
+.inquiry-card-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:22px 24px 18px}
+.inquiry-person{display:flex;align-items:center;gap:12px;min-width:0}.inquiry-avatar{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:11px;color:#28725c;background:#eaf5ee;font-weight:800;font-size:17px}
+.inquiry-person h2{color:#1a4640;font-size:16px;font-weight:800;letter-spacing:-.3px;margin:0 0 4px;overflow-wrap:anywhere}.inquiry-person p{color:#8a9d95;font-size:11px;margin:0}
+.inquiry-status{flex:none;background:#edf5f0;border-radius:99px;padding:6px 11px;color:#437461;font-size:10px;font-weight:800}.inquiry-status-new{background:#fff1cc;color:#92681b}
+.inquiry-contact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;padding:16px 24px;background:#fafcfb;border-top:1px solid #edf3ef;border-bottom:1px solid #edf3ef}
+.inquiry-contact span,.inquiry-message>span,.inquiry-estimate-grid span{display:block;color:#8a9e95;font-size:10px;font-weight:750;letter-spacing:.03em;margin-bottom:4px}
+.inquiry-contact strong,.inquiry-estimate-grid strong{display:block;font-size:12px;font-weight:700;color:#365d51;overflow-wrap:anywhere}
+.inquiry-message{padding:17px 24px 0}.inquiry-message p{margin:0;color:#47665c;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+.inquiry-estimate-box{background:#f3f8f4;border:1px solid #e2eee5;border-radius:12px;margin:18px 24px;padding:17px 18px}
+.inquiry-estimate-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}.inquiry-kicker{display:block;color:#8ca698;font-weight:800;font-size:9px;letter-spacing:1px;margin-bottom:4px}
+.inquiry-estimate-heading h3{color:#285849;font-size:13px;font-weight:800;margin:0}.inquiry-estimate-tag{font-size:10px;font-weight:750;color:#709181;background:#e5f1e8;padding:5px 9px;border-radius:99px}
+.inquiry-estimate-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px 18px;margin-top:16px}.inquiry-estimate-grid>div{min-width:0}.inquiry-estimate-grid strong{color:#31594d}
+.inquiry-appliances{font-size:11px;color:#59776a;border-top:1px solid #deebe1;margin-top:15px;padding-top:12px;overflow-wrap:anywhere}.inquiry-appliances strong{color:#3f6b58}
+.inquiry-disclaimer{margin:12px 0 0;font-size:10px;color:#82988c;line-height:1.5}
+.inquiry-card-actions{display:flex;justify-content:flex-end;border-top:1px solid #edf3ef;padding:14px 24px}.inquiry-card-actions .btn{font-size:12px}
+.inquiry-empty{text-align:center;padding:44px 20px}.inquiry-empty>span{display:grid;place-items:center;margin:0 auto 14px;width:46px;height:46px;border-radius:13px;background:#edf6ef;color:#4e8e70;font-size:21px}
+.inquiry-empty h2{font-size:15px;font-weight:800;color:#285448;margin:0 0 5px}.inquiry-empty p{color:#849b90;font-size:12px;margin:0}.inquiry-pagination:not(:empty){margin-top:16px}
+@media(max-width:1199px){.overview-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.overview-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:767px){.overview-heading{align-items:flex-start;flex-direction:column;margin-bottom:21px}.overview-stats{gap:10px}.overview-stat{padding:15px}.overview-stat-icon{right:12px;top:12px}.overview-stat .stat-value{font-size:26px}.inquiry-contact{grid-template-columns:repeat(2,minmax(0,1fr))}.inquiry-estimate-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.inquiry-card-header{padding:19px 18px 16px}.inquiry-contact{padding:15px 18px}.inquiry-message{padding:15px 18px 0}.inquiry-estimate-box{margin:16px 18px}.inquiry-card-actions{padding:13px 18px}}
+@media(max-width:575px){.overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-inquiry-notice{flex-wrap:wrap}.overview-inquiry-notice .btn{margin-left:51px}.overview-workflow .workflow-strip{gap:7px}.overview-workflow .workflow-step{flex:1 1 45%}.inquiry-contact{grid-template-columns:1fr;gap:11px}.inquiry-estimate-box{padding:15px}.inquiry-estimate-grid{gap:14px 10px}.inquiry-card-actions .btn{width:100%}.inquiry-card-actions form{width:100%}}
+
+/* Give the customer-to-installation workflow room to read at a glance. */
+.overview-workflow{padding:25px 26px}.overview-workflow .panel-header{margin-bottom:20px}.overview-workflow .panel-header h2{font-size:17px}.overview-workflow .panel-header p{font-size:12px}
+.overview-workflow .workflow-strip{display:flex;align-items:stretch;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+.overview-workflow .workflow-step{display:flex;align-items:flex-start;flex:1 1 0;min-width:0;gap:10px;padding:20px 13px;background:#f3f8f4;border:1px solid #e1eee5;border-radius:12px}
+.overview-workflow .workflow-number{width:34px;height:34px;flex:none;font-size:13px;background:#f7d581;color:#4b4b2c}
+.overview-workflow .workflow-copy{display:block;min-width:0;padding-top:1px}.overview-workflow .workflow-copy strong,.overview-workflow .workflow-copy small{display:block}.overview-workflow .workflow-copy strong{font-size:14px;line-height:1.35;color:#214d43}.overview-workflow .workflow-copy small{font-size:11px;line-height:1.4;color:#718a7f;margin-top:6px}
+.overview-workflow .workflow-arrow{display:flex;align-items:center;justify-content:center;flex:none;color:#9aafa1;font-size:16px}
+@media(max-width:1199px){.overview-workflow .workflow-strip{flex-wrap:wrap;gap:10px}.overview-workflow .workflow-step{flex:1 1 calc(33.333% - 10px)}.overview-workflow .workflow-arrow{display:none}}
+@media(max-width:575px){.overview-workflow{padding:20px 18px}.overview-workflow .workflow-step{flex:1 1 calc(50% - 10px);padding:16px 11px}.overview-workflow .workflow-number{width:29px;height:29px}.overview-workflow .workflow-copy strong{font-size:12px}}
+
+/* Dashboard summary cards */
+.overview-stats{gap:15px}
+.overview-stat{min-height:155px;padding:21px 20px 19px;overflow:hidden;background:linear-gradient(145deg,#fff 55%,#f7fbf8);border-color:#dfeae3;box-shadow:0 8px 24px #153d3109}
+.overview-stat:before{content:"";position:absolute;top:0;left:20px;width:34px;height:3px;border-radius:0 0 4px 4px;background:#80b29a}
+.overview-stat-attention:before{background:#e7b84d}
+.overview-stat .stat-label{padding-right:48px;min-height:20px;color:#57756b;font-size:12px;font-weight:750;line-height:1.4}
+.overview-stat .stat-value{margin:13px 0 5px;color:#173e3a;font-size:35px;line-height:1.15;letter-spacing:-1px}
+.overview-stat .stat-foot{color:#819990;font-size:11px;line-height:1.45}
+.overview-stat-icon{right:17px;top:17px;width:40px;height:40px;border:1px solid #dfede4;border-radius:12px;background:#edf6f0;color:#32785f}
+.overview-stat-icon .solar-icon{width:20px;height:20px}
+.overview-stat-attention .overview-stat-icon{border-color:#f7e8c2;background:#fff5e2;color:#a87518}
+.overview-notice-icon .solar-icon,.inquiry-empty .solar-icon{width:21px;height:21px}
+@media(max-width:767px){.overview-stats{gap:10px}.overview-stat{min-height:145px;padding:17px 15px}.overview-stat:before{left:15px}.overview-stat-icon{right:12px;top:13px;width:36px;height:36px;border-radius:10px}.overview-stat-icon .solar-icon{width:18px;height:18px}.overview-stat .stat-label{min-height:33px;padding-right:40px;font-size:11px}.overview-stat .stat-value{font-size:30px;margin:10px 0 5px}.overview-stat .stat-foot{font-size:10px}}

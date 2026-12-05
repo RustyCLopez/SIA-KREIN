@@ -7,8 +7,7 @@
     <title>@yield('title', 'SolarManage') | TechnoGrid Solar</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/bootstrap.css', 'resources/css/app.css', 'resources/js/app.js'])
     <link href="{{ asset('css/solar.css') }}" rel="stylesheet">
     @stack('styles')
 </head>
@@ -16,16 +15,17 @@
 <nav class="navbar navbar-expand-xl navbar-dark solar-nav">
     <div class="container-fluid px-3 px-xl-4">
         <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ route('dashboard') }}">
-            <span class="brand-sun">☀</span><span>SolarManage</span>
+            <span class="brand-sun"><x-solar-icon name="sun" /></span><span>SolarManage</span>
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#solarNavbar" aria-controls="solarNavbar" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
+            <span class="navbar-toggler-icon"></span><span class="navbar-menu-label">Menu</span>
         </button>
         <div class="collapse navbar-collapse" id="solarNavbar">
             <ul class="navbar-nav me-auto mb-2 mb-xl-0">
                 @php
                     $navItems = [
                         ['dashboard', 'Dashboard'],
+                        ['inquiries.index', 'Inquiries'],
                         ['customers.index', 'Customers'],
                         ['assessments.index', 'AI Assessment'],
                         ['quotations.index', 'Quotations'],
@@ -35,8 +35,20 @@
                     ];
                 @endphp
                 @foreach($navItems as [$routeName, $label])
+                    @php
+                        $isActive = match ($routeName) {
+                            'customers.index' => request()->routeIs('customers.*') && ! request()->routeIs('customers.assessment-*'),
+                            'assessments.index' => request()->routeIs('assessments.*', 'customers.assessment-*'),
+                            'inquiries.index' => request()->routeIs('inquiries.*'),
+                            'quotations.index' => request()->routeIs('quotations.*'),
+                            'job-orders.index' => request()->routeIs('job-orders.*'),
+                            'inventory.index' => request()->routeIs('inventory.*'),
+                            'maintenance.index' => request()->routeIs('maintenance.*'),
+                            default => request()->routeIs($routeName),
+                        };
+                    @endphp
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs($routeName) ? 'active' : '' }}" href="{{ route($routeName) }}">{{ $label }}</a>
+                        <a class="nav-link {{ $isActive ? 'active' : '' }}" @if($isActive) aria-current="page" @endif href="{{ route($routeName) }}">{{ $label }}@if($routeName === 'inquiries.index' && $newInquiryCount > 0) <span class="badge rounded-pill text-bg-warning">{{ $newInquiryCount }}</span>@endif</a>
                     </li>
                 @endforeach
             </ul>
@@ -70,7 +82,6 @@
     @endif
 </main>
 <footer class="solar-footer text-center py-4 small">SolarManage · TechnoGrid Solar · Solar Project and Customer Management</footer>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 @stack('scripts')
 </body>
 </html>

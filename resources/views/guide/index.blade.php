@@ -1,0 +1,40 @@
+@extends('guide.layout')
+@section('title', 'Customer solar guide')
+@section('content')
+<div class="hero"><div class="eyebrow">A brighter way to plan</div><h1>See what solar could look like for your home.</h1><p>Enter your monthly electricity bill and any new appliances you plan to add. Get a preliminary solar size and cost estimate in just a few steps. No login needed.</p></div>
+@if(isset($errors) && $errors->any())
+    <div class="errors" role="alert"><strong>Please check your inputs.</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
+@endif
+<form action="{{ route('guide.estimate') }}" method="get">
+    <section class="card"><h2>1. Your electricity bill</h2><p>We estimate monthly energy use by dividing your bill by the provider rate.</p>
+        <div class="grid">
+            <div><label for="provider">Electricity provider</label><select id="provider" name="provider" required><option value="">Select provider</option>@foreach(['PANELCO','DECORP','Other'] as $provider)<option value="{{ $provider }}" @selected(request('provider') === $provider)>{{ $provider }}</option>@endforeach</select></div>
+            <div><label for="bill">Monthly bill (₱)</label><input id="bill" name="monthly_bill" type="number" min="0.01" max="10000000" step="0.01" required value="{{ request('monthly_bill') }}" placeholder="e.g. 3000"></div>
+            <div id="rate-field"><label for="rate">Provider rate (₱/kWh)</label><input id="rate" name="provider_rate" type="number" min="0.01" max="1000" step="0.0001" value="{{ request('provider_rate') }}" placeholder="Enter rate from your bill"><p class="hint">For other providers, enter the rate shown on your bill.</p></div>
+            <div><label>Estimated bill consumption</label><div class="reading" id="bill-preview" aria-live="polite">Select a provider and enter your bill.</div></div>
+        </div><p class="hint">PANELCO and DECORP use sample rates provided for this guide. Actual rates and bill charges can vary.</p>
+    </section>
+    <section class="card"><h2>2. New appliances you plan to add</h2><p>Select quantities and daily hours. Existing appliances already included in your bill should stay at zero to avoid double counting. Wattages below are typical examples.</p>
+        @foreach($catalog as $key => $item)
+        <div class="appliance"><div><strong>{{ $item['name'] }}</strong><span>{{ $item['watts'] }} W sample</span></div><div><label for="quantity-{{ $key }}">Quantity</label><input id="quantity-{{ $key }}" name="appliances[{{ $key }}][quantity]" type="number" min="0" max="100" step="1" value="{{ request('appliances.'.$key.'.quantity', 0) }}"></div><div><label for="hours-{{ $key }}">Hours / day</label><input id="hours-{{ $key }}" name="appliances[{{ $key }}][hours]" type="number" min="0" max="24" step="0.25" value="{{ request('appliances.'.$key.'.hours', 8) }}"></div></div>
+        @endforeach
+    </section>
+    <button class="button" type="submit">Calculate my estimate →</button>
+</form>
+@endsection
+@push('scripts')
+<script>
+const provider = document.getElementById('provider'), bill = document.getElementById('bill'), rate = document.getElementById('rate'), preview = document.getElementById('bill-preview');
+const providerRates = @json(['PANELCO' => config('customer_guide.panelco_rate'), 'DECORP' => config('customer_guide.decorp_rate')]);
+function updatePreview() {
+    const fixedRate = providerRates[provider.value];
+    rate.readOnly = fixedRate !== undefined;
+    rate.required = provider.value === 'Other';
+    if (fixedRate !== undefined) rate.value = fixedRate.toFixed(2);
+    const amount = Number(bill.value), price = Number(rate.value);
+    preview.textContent = amount > 0 && price > 0 ? `${(amount / price).toFixed(2)} kWh / month · ₱${price.toFixed(2)} / kWh` : 'Select a provider and enter your bill and rate.';
+}
+provider.addEventListener('change', () => { if (provider.value === 'Other') rate.value = ''; updatePreview(); });
+bill.addEventListener('input', updatePreview); rate.addEventListener('input', updatePreview); updatePreview();
+</script>
+@endpush
