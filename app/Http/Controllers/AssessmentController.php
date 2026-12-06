@@ -14,7 +14,7 @@ class AssessmentController extends Controller {
  public function createGeneral(): View
  {
     return view('assessments.create', [
-        'customers' => Customer::orderBy('full_name')->get(),
+        'customers' => Customer::with('latestSolarInquiry')->orderBy('full_name')->get(),
         'assessmentMode' => 'ai',
     ]);
  }
@@ -22,7 +22,8 @@ public function create(Customer $customer, string $mode): View
 {
     abort_unless(in_array($mode, ['regular', 'ai'], true), 404);
 
-    $customers = Customer::orderBy('full_name')->get();
+    $customers = Customer::with('latestSolarInquiry')->orderBy('full_name')->get();
+    $customer->load('latestSolarInquiry');
 
     return view('assessments.create', [
         'customers' => $customers,

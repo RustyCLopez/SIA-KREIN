@@ -46,7 +46,7 @@
     <select name="customer_id" class="form-select" required>
         <option value="">Choose customer</option>
         @foreach($customers as $c)
-            <option value="{{ $c->id }}" data-monthly-bill="{{ $c->monthly_bill > 0 ? $c->monthly_bill : '' }}"
+            <option value="{{ $c->id }}" data-monthly-bill="{{ $c->assessmentMonthlyBill() ?? '' }}"
                 @selected(old('customer_id') == $c->id)>
                 {{ $c->full_name }}
             </option>
@@ -69,9 +69,9 @@
             <div class="col-md-4">
                 <label class="form-label">Monthly bill (PHP)</label>
                 <input name="monthly_bill" type="number" min=".01" step=".01"
-                    class="form-control" value="{{ old('monthly_bill', isset($selectedCustomer) && $selectedCustomer->monthly_bill > 0 ? $selectedCustomer->monthly_bill : '') }}"
+                    class="form-control" value="{{ old('monthly_bill', isset($selectedCustomer) ? ($selectedCustomer->assessmentMonthlyBill() ?? '') : '') }}"
                     placeholder="e.g. 6500">
-                <div class="form-text">Prefilled from the customer record when available. You can update it for this assessment.</div>
+                <div class="form-text">Prefilled from the latest inquiry or customer record when available. You can update it for this assessment.</div>
             </div>
 
             <div class="col-md-4">

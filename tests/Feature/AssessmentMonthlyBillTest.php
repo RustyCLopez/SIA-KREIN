@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Customer;
 use App\Models\SolarAssessment;
+use App\Models\SolarInquiry;
 use App\Models\User;
 use DOMDocument;
 use DOMXPath;
@@ -31,6 +32,76 @@ class AssessmentMonthlyBillTest extends TestCase
         libxml_use_internal_errors($previous);
 
         return new DOMXPath($document);
+    }
+
+    private function inquiry(Customer $customer, float $bill, string $createdAt): SolarInquiry
+    {
+        $inquiry = SolarInquiry::create([
+            'customer_id' => $customer->id,
+            'full_name' => $customer->full_name,
+            'phone' => $customer->phone,
+            'address' => $customer->address,
+            'provider' => 'DECORP',
+            'monthly_bill' => $bill,
+            'provider_rate' => 12.10,
+            'estimate' => [],
+            'appliances' => [],
+        ]);
+        $inquiry->forceFill(['created_at' => $createdAt])->save();
+
+        return $inquiry;
+    }
+
+    public function test_latest_inquiry_bill_is_prefilled_in_both_assessment_modes(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $customer = $this->customer(2500);
+        $this->inquiry($customer, 3100, '2026-01-02 10:00:00');
+        $this->inquiry($customer, 3200, '2026-01-02 10:00:00');
+        $this->inquiry($customer, 2900, '2026-01-01 10:00:00');
+
+        foreach (['regular', 'ai'] as $mode) {
+            $response = $this->get(route('customers.assessment-create', [$customer, $mode]))->assertOk();
+            $inputs = $this->xpath($response->getContent())->query('//input[@name="monthly_bill"]');
+            $this->assertSame('3200.00', $inputs->item(0)->getAttribute('value'));
+        }
+    }
+
+    public function test_general_customer_options_use_their_latest_inquiry_bill_or_customer_bill(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $withInquiry = $this->customer(2500);
+        $withoutInquiry = $this->customer(4300);
+        $this->inquiry($withInquiry, 3100, '2026-01-01 10:00:00');
+        $this->inquiry($withInquiry, 4200.75, '2026-01-02 10:00:00');
+
+        $response = $this->get(route('assessments.create'))->assertOk();
+        $xpath = $this->xpath($response->getContent());
+        foreach ([[$withInquiry, '4200.75'], [$withoutInquiry, '4300.00']] as [$customer, $bill]) {
+            $options = $xpath->query('//select[@name="customer_id"]/option[@value="'.$customer->id.'"]');
+            $this->assertCount(1, $options);
+            $this->assertSame($bill, $options->item(0)->getAttribute('data-monthly-bill'));
+        }
+    }
+
+    public function test_general_assessment_validation_preserves_the_selected_customer_and_edited_bill(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $customer = $this->customer(2500);
+        $this->inquiry($customer, 4200, '2026-01-02 10:00:00');
+
+        foreach (['3400.50', ''] as $editedBill) {
+            $url = route('assessments.create');
+            $this->from($url)->post(route('assessments.store'), [
+                'customer_id' => $customer->id,
+                'monthly_bill' => $editedBill,
+            ])->assertSessionHasErrors(['bill_status'])->assertRedirect($url);
+
+            $xpath = $this->xpath($this->get($url)->assertOk()->getContent());
+            $option = $xpath->query('//select[@name="customer_id"]/option[@value="'.$customer->id.'"]')->item(0);
+            $this->assertTrue($option->hasAttribute('selected'));
+            $this->assertSame($editedBill, $xpath->query('//input[@name="monthly_bill"]')->item(0)->getAttribute('value'));
+        }
     }
 
     public function test_customer_bill_is_prefilled_and_editable_in_both_assessment_modes(): void
@@ -64,6 +135,7 @@ class AssessmentMonthlyBillTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
         $customer = $this->customer(2500);
+        $this->inquiry($customer, 4200, '2026-01-02 10:00:00');
 
         foreach (['regular', 'ai'] as $mode) {
             foreach (['3400.50', ''] as $editedBill) {
