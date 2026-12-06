@@ -46,7 +46,7 @@
     <select name="customer_id" class="form-select" required>
         <option value="">Choose customer</option>
         @foreach($customers as $c)
-            <option value="{{ $c->id }}"
+            <option value="{{ $c->id }}" data-monthly-bill="{{ $c->monthly_bill > 0 ? $c->monthly_bill : '' }}"
                 @selected(old('customer_id') == $c->id)>
                 {{ $c->full_name }}
             </option>
@@ -69,8 +69,9 @@
             <div class="col-md-4">
                 <label class="form-label">Monthly bill (PHP)</label>
                 <input name="monthly_bill" type="number" min=".01" step=".01"
-                    class="form-control" value="{{ old('monthly_bill') }}"
+                    class="form-control" value="{{ old('monthly_bill', isset($selectedCustomer) && $selectedCustomer->monthly_bill > 0 ? $selectedCustomer->monthly_bill : '') }}"
                     placeholder="e.g. 6500">
+                <div class="form-text">Prefilled from the customer record when available. You can update it for this assessment.</div>
             </div>
 
             <div class="col-md-4">
@@ -284,6 +285,14 @@
 
 @push('scripts')
 <script>
+const assessmentCustomer = document.querySelector('select[name="customer_id"]');
+if (assessmentCustomer) {
+    assessmentCustomer.addEventListener('change', () => {
+        const option = assessmentCustomer.selectedOptions[0];
+        document.querySelector('[name="monthly_bill"]').value = option?.dataset.monthlyBill ?? '';
+    });
+}
+
 const requestType = document.getElementById('requestType');
 requestType.addEventListener('change', () => {
     if (requestType.value !== 'Maintenance / troubleshooting') return;
