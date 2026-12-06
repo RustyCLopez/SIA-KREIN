@@ -29,6 +29,7 @@ class SolarInquiryController extends Controller
                 'full_name' => $data['full_name'], 'phone' => $data['phone'],
                 'email' => $data['email'] ?? null, 'address' => $data['address'],
                 'message' => $data['message'] ?? null, 'provider' => $data['provider'],
+                'system_type' => $data['system_type'] ?? 'Not sure yet',
                 'monthly_bill' => $data['monthly_bill'], 'provider_rate' => $result['rate'],
                 'estimate' => $result['estimate'], 'appliances' => $result['appliances'],
                 'status' => 'New',

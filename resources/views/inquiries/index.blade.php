@@ -34,6 +34,7 @@
         <div class="inquiry-estimate-box">
             <div class="inquiry-estimate-heading"><div><span class="inquiry-kicker">SOLAR GUIDE RESULTS</span><h3>Customer's preliminary estimate</h3></div><span class="inquiry-estimate-tag">Estimate</span></div>
             <div class="inquiry-estimate-grid">
+                <div><span>Preferred solar type</span><strong>{{ $inquiry->system_type ?: 'Not specified' }}</strong></div>
                 <div><span>Provider</span><strong>{{ $inquiry->provider }}</strong></div>
                 <div><span>Monthly bill</span><strong>₱{{ number_format($inquiry->monthly_bill, 2) }}/mo</strong></div>
                 <div><span>Rate</span><strong>₱{{ number_format($inquiry->provider_rate, 2) }}/kWh</strong></div>
@@ -41,7 +42,7 @@
                 <div><span>Bill use</span><strong>{{ number_format($inquiry->estimate['bill_monthly_kwh'], 2) }} kWh/mo</strong></div>
                 <div><span>Added appliances</span><strong>{{ number_format($inquiry->estimate['appliance_monthly_kwh'], 2) }} kWh/mo</strong></div>
                 <div><span>Suggested system</span><strong>{{ number_format($inquiry->estimate['recommended_kw'], 2) }} kW</strong></div>
-                <div><span>Sample cost</span><strong>₱{{ number_format($inquiry->estimate['estimated_total_cost'], 2) }}</strong></div>
+                <div><span>Grid-tie baseline cost (excludes battery)</span><strong>₱{{ number_format($inquiry->estimate['estimated_total_cost'], 2) }}</strong></div>
             </div>
             @if(count($inquiry->appliances))<div class="inquiry-appliances"><strong>Planned appliances:</strong> @foreach($inquiry->appliances as $appliance){{ $appliance['name'] }} ({{ $appliance['quantity'] }} × {{ $appliance['hours_per_day'] }} h/day){{ $loop->last ? '' : ', ' }}@endforeach</div>@endif
             <p class="inquiry-disclaimer">Preliminary estimate only; a site assessment and quotation are still needed.</p>

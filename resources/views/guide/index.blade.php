@@ -19,6 +19,31 @@
         <div class="appliance"><div><strong>{{ $item['name'] }}</strong><span>{{ $item['watts'] }} W sample</span></div><div><label for="quantity-{{ $key }}">Quantity</label><input id="quantity-{{ $key }}" name="appliances[{{ $key }}][quantity]" type="number" min="0" max="100" step="1" value="{{ request('appliances.'.$key.'.quantity', 0) }}"></div><div><label for="hours-{{ $key }}">Hours / day</label><input id="hours-{{ $key }}" name="appliances[{{ $key }}][hours]" type="number" min="0" max="24" step="0.25" value="{{ request('appliances.'.$key.'.hours', 8) }}"></div></div>
         @endforeach
     </section>
+    <section class="card system-choice-card">
+        <fieldset class="system-choices">
+            <legend>3. What type of solar are you interested in?</legend>
+            <p id="system-choice-help">Choose a preference, or let our team help you decide. Your choice will be included with your inquiry.</p>
+            <div class="system-choice-grid" aria-describedby="system-choice-help">
+                <label class="system-choice">
+                    <input type="radio" name="system_type" value="Not sure yet" @checked(request('system_type', 'Not sure yet') === 'Not sure yet')>
+                    <span class="system-choice-content"><strong>Not sure yet</strong><span>Our team can help you choose a system for your needs.</span></span>
+                </label>
+                <label class="system-choice">
+                    <input type="radio" name="system_type" value="Grid Tie" @checked(request('system_type') === 'Grid Tie')>
+                    <span class="system-choice-content"><strong>Grid Tie</strong><span>Connected to the utility grid. It normally switches off during a brownout.</span></span>
+                </label>
+                <label class="system-choice">
+                    <input type="radio" name="system_type" value="Hybrid" @checked(request('system_type') === 'Hybrid')>
+                    <span class="system-choice-content"><strong>Hybrid</strong><span>Connects solar, grid and a battery. A properly configured backup system can power selected loads during a brownout.</span></span>
+                </label>
+                <label class="system-choice">
+                    <input type="radio" name="system_type" value="Off Grid" @checked(request('system_type') === 'Off Grid')>
+                    <span class="system-choice-content"><strong>Off Grid</strong><span>Operates independently of the utility grid, typically with battery storage. Sizing depends on your loads and backup needs.</span></span>
+                </label>
+            </div>
+            <p class="hint system-choice-note">Backup depends on the inverter, battery, wiring and supported appliances. Battery size and backup time require a site assessment.</p>
+        </fieldset>
+    </section>
     <button class="button" type="submit">Calculate my estimate →</button>
 </form>
 @endsection

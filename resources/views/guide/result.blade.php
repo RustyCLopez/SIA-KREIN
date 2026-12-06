@@ -7,11 +7,11 @@
     <div class="metric"><span>Added appliances</span><strong>{{ number_format($estimate['appliance_monthly_kwh'], 2) }} kWh/mo</strong></div>
     <div class="metric total"><span>Estimated total</span><strong>{{ number_format($estimate['total_monthly_kwh'], 2) }} kWh/mo</strong></div>
 </div><p class="hint">Assumes 30 days per month. New appliances add {{ number_format($estimate['appliance_daily_kwh'], 2) }} kWh per day.</p></section>
-<section class="card"><h2>Your estimated solar system</h2><p>Illustrative grid-tie system, based on 550 W panels and sample installation pricing.</p><div class="metrics">
-    <div class="metric"><span>Recommended capacity</span><strong>{{ number_format($estimate['recommended_kw'], 2) }} kW</strong></div>
+<section class="card"><h2>Your estimated solar system</h2><p>Your preferred system: <strong>{{ $data['system_type'] ?? 'Not sure yet' }}</strong>. The figures below are an illustrative grid-tie starting point based on 550 W panels and sample installation pricing; your final design may differ.</p><div class="metrics">
+    <div class="metric"><span>Grid-tie baseline capacity</span><strong>{{ number_format($estimate['recommended_kw'], 2) }} kW</strong></div>
     <div class="metric"><span>Approximate panels</span><strong>{{ $estimate['panel_count'] }} panels</strong></div>
-    <div class="metric total"><span>Sample installation cost</span><strong>₱{{ number_format($estimate['estimated_total_cost'], 2) }}</strong></div>
-</div><p class="notice">Estimate uses ₱{{ number_format(config('customer_guide.installation_cost_per_kw')) }}/kW, 4.2 peak sun hours per day and an 80% system factor. It excludes batteries and may not include all site-specific costs. This is not a quotation; equipment and final price require a site assessment. The calculation is capped at 30 kW.</p></section>
+    <div class="metric total"><span>Sample grid-tie cost</span><strong>₱{{ number_format($estimate['estimated_total_cost'], 2) }}</strong></div>
+</div><p class="notice">This grid-tie baseline uses ₱{{ number_format(config('customer_guide.installation_cost_per_kw')) }}/kW, 4.2 peak sun hours per day and an 80% system factor. It excludes batteries and backup equipment, and is not a hybrid or off-grid price. The calculation is capped at 30 kW. A site assessment is needed to determine the suitable system, backup capability and final quotation.</p></section>
 <div class="actions"><a class="button" href="#inquiry">Inquire about solar →</a><a href="{{ route('guide') }}?{{ http_build_query(request()->query()) }}">← Adjust inputs</a><a href="{{ route('guide') }}">Start again</a></div>
 <section class="card inquiry-card" id="inquiry">
     <div class="eyebrow inquiry-eyebrow">INTERESTED IN SOLAR?</div>
@@ -23,6 +23,7 @@
         <input type="hidden" name="provider" value="{{ $data['provider'] }}">
         <input type="hidden" name="monthly_bill" value="{{ $data['monthly_bill'] }}">
         <input type="hidden" name="provider_rate" value="{{ $rate }}">
+        <input type="hidden" name="system_type" value="{{ $data['system_type'] ?? 'Not sure yet' }}">
         @foreach($data['appliances'] ?? [] as $key => $appliance)
             <input type="hidden" name="appliances[{{ $key }}][quantity]" value="{{ $appliance['quantity'] ?? 0 }}">
             <input type="hidden" name="appliances[{{ $key }}][hours]" value="{{ $appliance['hours'] ?? 0 }}">

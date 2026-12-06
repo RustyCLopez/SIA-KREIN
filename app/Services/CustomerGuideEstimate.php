@@ -9,6 +9,7 @@ class CustomerGuideEstimate
     public function rules(): array
     {
         return [
+            'system_type' => ['nullable', Rule::in(['Grid Tie', 'Hybrid', 'Off Grid', 'Not sure yet'])],
             'provider' => ['required', Rule::in(['PANELCO', 'DECORP', 'Other'])],
             'monthly_bill' => 'required|numeric|gt:0|max:10000000',
             'provider_rate' => 'required_if:provider,Other|nullable|numeric|gt:0|max:1000',

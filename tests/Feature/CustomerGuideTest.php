@@ -37,6 +37,28 @@ class CustomerGuideTest extends TestCase
             ->assertOk()->assertSee('100.00 kWh/mo');
     }
 
+    public function test_system_preference_is_carried_from_the_guide_to_the_inquiry(): void
+    {
+        $this->get('/')->assertOk()->assertSee('name="system_type"', false)
+            ->assertSee('Grid Tie')->assertSee('Hybrid')->assertSee('Off Grid')->assertSee('Not sure yet');
+
+        foreach (['Grid Tie', 'Hybrid', 'Off Grid', 'Not sure yet'] as $type) {
+            $this->get('/solar-estimate?'.http_build_query([
+                'provider' => 'DECORP', 'monthly_bill' => 1210, 'system_type' => $type,
+            ]))->assertOk()->assertSee($type)
+                ->assertSee('name="system_type" value="'.$type.'"', false)
+                ->assertSee('Sample grid-tie cost')
+                ->assertSee('not a hybrid or off-grid price');
+        }
+
+        $this->get('/?system_type=Hybrid')->assertOk()
+            ->assertSee('value="Hybrid" checked', false);
+        $this->get('/solar-estimate?provider=DECORP&monthly_bill=1210&system_type=Hybrid')
+            ->assertOk()->assertSee('system_type=Hybrid');
+        $this->get('/solar-estimate?provider=DECORP&monthly_bill=1210&system_type=invalid')
+            ->assertOk()->assertSee('Please check your inputs');
+    }
+
     public function test_bill_and_only_planned_appliances_are_added_together(): void
     {
         $estimate = app(SolarAssessmentService::class)->estimate([

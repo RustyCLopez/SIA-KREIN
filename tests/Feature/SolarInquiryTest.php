@@ -71,6 +71,39 @@ class SolarInquiryTest extends TestCase
         $this->assertDatabaseCount('customers', 0);
     }
 
+    public function test_system_preferences_are_saved_and_visible_to_admin(): void
+    {
+        foreach (['Grid Tie', 'Hybrid', 'Off Grid', 'Not sure yet'] as $type) {
+            $data = $this->inquiryData();
+            $data['system_type'] = $type;
+            $this->post(route('guide.inquiry'), $data)->assertSessionHasNoErrors();
+            $this->assertSame($type, SolarInquiry::latest('id')->firstOrFail()->system_type);
+        }
+
+        $this->actingAs(User::factory()->create());
+        $response = $this->get(route('inquiries.index'))->assertOk()
+            ->assertSee('Grid-tie baseline cost (excludes battery)');
+        foreach (['Grid Tie', 'Hybrid', 'Off Grid', 'Not sure yet'] as $type) {
+            $response->assertSee($type);
+        }
+        $this->get(route('customers.index'))->assertOk()->assertSee('Not Reviewed');
+    }
+
+    public function test_missing_and_invalid_system_preferences_are_handled(): void
+    {
+        $this->post(route('guide.inquiry'), $this->inquiryData())->assertSessionHasNoErrors();
+        $this->assertSame('Not sure yet', SolarInquiry::firstOrFail()->system_type);
+
+        $data = $this->inquiryData();
+        $data['system_type'] = 'invalid';
+        $this->post(route('guide.inquiry'), $data)->assertSessionHasErrors('system_type');
+        $this->assertDatabaseCount('solar_inquiries', 1);
+
+        SolarInquiry::firstOrFail()->update(['system_type' => null]);
+        $this->actingAs(User::factory()->create())->get(route('inquiries.index'))
+            ->assertOk()->assertSee('Not specified');
+    }
+
     public function test_repeated_inquiries_keep_review_and_customer_progress_separate(): void
     {
         $existing = Customer::create(['full_name' => 'Juan Customer', 'phone' => '+639123456789',
