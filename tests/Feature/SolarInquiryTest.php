@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\SolarInquiry;
+use App\Models\Customer;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -38,6 +39,11 @@ class SolarInquiryTest extends TestCase
         $this->assertEquals(45, $inquiry->estimate['appliance_monthly_kwh']);
         $this->assertNotEquals(1, $inquiry->estimate['estimated_total_cost']);
         $this->assertSame('Electric fan', $inquiry->appliances[0]['name']);
+        $customer = Customer::firstOrFail();
+        $this->assertSame($customer->id, $inquiry->customer_id);
+        $this->assertSame('Juan Customer', $customer->full_name);
+        $this->assertSame('Inquiry', $customer->status);
+        $this->assertSame('DECORP', $customer->electric_provider);
 
         $this->get(route('inquiries.index'))->assertRedirect(route('login'));
         $this->patch(route('inquiries.review', $inquiry))->assertRedirect(route('login'));
@@ -45,9 +51,12 @@ class SolarInquiryTest extends TestCase
         $this->get(route('dashboard'))->assertOk()->assertSee('1 new solar inquiry');
         $this->get(route('inquiries.index'))->assertOk()->assertSee('Juan Customer')
             ->assertSee('09123456789')->assertSee('145.00 kWh/mo')->assertSee('Electric fan');
+        $this->get(route('customers.index'))->assertOk()->assertSee('Juan Customer')->assertSee('Not Reviewed');
         $this->patch(route('inquiries.review', $inquiry))->assertSessionHas('success');
         $this->assertSame('Reviewed', $inquiry->fresh()->status);
         $this->get(route('inquiries.index'))->assertOk()->assertSee('0 new');
+        $this->get(route('customers.index'))->assertOk()->assertSee('Reviewed')->assertDontSee('Not Reviewed');
+        $this->assertSame('Inquiry', $customer->fresh()->status);
     }
 
     public function test_inquiry_requires_contact_details_and_valid_estimate(): void
@@ -59,5 +68,94 @@ class SolarInquiryTest extends TestCase
             ->post(route('guide.inquiry'), $data)
             ->assertSessionHasErrors(['full_name', 'monthly_bill']);
         $this->assertDatabaseCount('solar_inquiries', 0);
+        $this->assertDatabaseCount('customers', 0);
+    }
+
+    public function test_repeated_inquiries_keep_review_and_customer_progress_separate(): void
+    {
+        $existing = Customer::create(['full_name' => 'Juan Customer', 'phone' => '+639123456789',
+            'email' => 'juan@example.com', 'address' => 'Existing address', 'monthly_bill' => 4000, 'status' => 'Approved']);
+
+        $this->post(route('guide.inquiry'), $this->inquiryData())->assertSessionHasNoErrors();
+        $this->post(route('guide.inquiry'), $this->inquiryData())->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('customers', 1);
+        $this->assertCount(2, $existing->solarInquiries);
+        $this->assertSame('Existing address', $existing->fresh()->address);
+        $this->assertSame('Approved', $existing->fresh()->status);
+
+        $this->actingAs(User::factory()->create());
+        $inquiries = $existing->solarInquiries()->orderBy('id')->get();
+        $this->patch(route('inquiries.review', $inquiries[0]))->assertSessionHas('success');
+        $this->get(route('customers.index'))->assertOk()->assertSee('Not Reviewed')->assertSee('Approved');
+        $this->patch(route('inquiries.review', $inquiries[1]))->assertSessionHas('success');
+        $this->get(route('customers.index'))->assertOk()->assertSee('Reviewed')->assertDontSee('Not Reviewed')->assertSee('Approved');
+        $this->assertSame('Approved', $existing->fresh()->status);
+    }
+
+    public function test_conflicting_email_does_not_merge_unrelated_customers_or_lose_the_inquiry(): void
+    {
+        $existing = Customer::create(['full_name' => 'Another Person', 'phone' => '09999999999',
+            'email' => 'juan@example.com', 'address' => 'Existing address', 'monthly_bill' => 0, 'status' => 'Inquiry']);
+
+        $this->post(route('guide.inquiry'), $this->inquiryData())->assertSessionHasNoErrors();
+        $inquiry = SolarInquiry::firstOrFail();
+        $this->assertNotEquals($existing->id, $inquiry->customer_id);
+        $this->assertSame('juan@example.com', $inquiry->email);
+        $this->assertNull($inquiry->customer->email);
+        $this->assertSame('juan@example.com', $existing->fresh()->email);
+        $this->assertDatabaseCount('customers', 2);
+    }
+
+    public function test_inquiries_without_email_link_by_unambiguous_name_and_phone(): void
+    {
+        $data = $this->inquiryData();
+        $data['email'] = '';
+        $this->post(route('guide.inquiry'), $data)->assertSessionHasNoErrors();
+        $data['phone'] = '+63 912 345 6789';
+        $this->post(route('guide.inquiry'), $data)->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('customers', 1);
+        $this->assertDatabaseCount('solar_inquiries', 2);
+        $this->assertCount(2, Customer::firstOrFail()->solarInquiries);
+    }
+
+    public function test_inquiry_phone_lengths_remain_editable_in_customers(): void
+    {
+        $data = $this->inquiryData();
+        $data['phone'] = '+63 (912) 345-6789 ext 1234567';
+        $this->post(route('guide.inquiry'), $data)->assertSessionHasNoErrors();
+        $customer = Customer::firstOrFail();
+        $this->assertSame($data['phone'], $customer->phone);
+        $this->actingAs(User::factory()->create())->put(route('customers.update', $customer), [
+            'full_name' => $customer->full_name, 'email' => $customer->email, 'phone' => $customer->phone,
+            'address' => $customer->address, 'monthly_bill' => $customer->monthly_bill, 'status' => $customer->status,
+        ])->assertSessionHasNoErrors();
+    }
+
+    public function test_existing_inquiries_are_linked_when_migration_runs(): void
+    {
+        $migration = require database_path('migrations/2026_12_06_000001_link_solar_inquiries_to_customers.php');
+        $migration->down();
+
+        $existing = Customer::create(['full_name' => 'Juan Customer', 'phone' => '09123456789',
+            'email' => 'juan@example.com', 'address' => 'Existing address', 'monthly_bill' => 4000, 'status' => 'Approved']);
+        $legacy = SolarInquiry::create([
+            'full_name' => 'Juan Customer', 'phone' => '09123456789', 'email' => 'juan@example.com',
+            'address' => 'Inquiry address', 'provider' => 'DECORP', 'monthly_bill' => 1210,
+            'provider_rate' => 12.1, 'estimate' => [], 'appliances' => [], 'status' => 'New',
+        ]);
+        $unmatched = SolarInquiry::create([
+            'full_name' => 'New Customer', 'phone' => '09123456780', 'email' => null,
+            'address' => 'Test address', 'provider' => 'PANELCO', 'monthly_bill' => 1250,
+            'provider_rate' => 12.5, 'estimate' => [], 'appliances' => [], 'status' => 'Reviewed',
+        ]);
+
+        $migration->up();
+
+        $this->assertEquals($existing->id, $legacy->fresh()->customer_id);
+        $this->assertNotNull($unmatched->fresh()->customer_id);
+        $this->assertSame('New Customer', $unmatched->fresh()->customer->full_name);
+        $this->assertSame('Existing address', $existing->fresh()->address);
+        $this->assertSame('Approved', $existing->fresh()->status);
+        $this->assertDatabaseCount('customers', 2);
     }
 }

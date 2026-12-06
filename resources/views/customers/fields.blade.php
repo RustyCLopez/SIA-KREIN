@@ -1,7 +1,7 @@
 <div class="row g-3">
 <div class="col-md-6"><label class="form-label" for="customer-full-name">Full name *</label><input id="customer-full-name" name="full_name" class="form-control" required maxlength="150" value="{{ old('full_name',$customer->full_name) }}"></div>
 <div class="col-md-6"><label class="form-label" for="customer-email">Email</label><input id="customer-email" type="email" name="email" class="form-control" value="{{ old('email',$customer->email) }}"></div>
-<div class="col-md-6"><label class="form-label" for="customer-phone">Mobile number *</label><input id="customer-phone" name="phone" class="form-control" required minlength="10" maxlength="20" value="{{ old('phone',$customer->phone) }}"></div>
+<div class="col-md-6"><label class="form-label" for="customer-phone">Mobile number *</label><input id="customer-phone" name="phone" class="form-control" required minlength="7" maxlength="30" value="{{ old('phone',$customer->phone) }}"></div>
 <div class="col-md-6"><label class="form-label" for="customer-provider">Electric provider</label><input id="customer-provider" name="electric_provider" class="form-control" value="{{ old('electric_provider',$customer->electric_provider ?? 'ISECO') }}"></div>
 <div class="col-md-12"><label class="form-label" for="customer-address">Address *</label><textarea id="customer-address" name="address" class="form-control" required>{{ old('address',$customer->address) }}</textarea></div>
 <div class="col-md-4"><label class="form-label" for="customer-monthly-bill">Monthly bill (PHP) *</label><input id="customer-monthly-bill" type="number" min="0" step=".01" name="monthly_bill" class="form-control" required value="{{ old('monthly_bill',$customer->monthly_bill ?? 0) }}"></div>

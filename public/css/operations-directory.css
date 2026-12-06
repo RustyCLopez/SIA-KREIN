@@ -38,3 +38,7 @@
 .directory-choice ul{padding-left:20px;color:#41645b;line-height:1.9;font-size:13px;margin:0 0 6px;flex:1}
 .directory-choice li::marker{color:#79a68e}
 @media(max-width:575px){.directory-heading{align-items:stretch;flex-direction:column;gap:13px}.directory-heading .directory-primary{align-self:flex-start}.directory-panel-heading{padding:19px 18px 15px;align-items:flex-start}.directory-search{padding:0 18px 17px;flex-wrap:wrap}.directory-search .form-control{flex-basis:100%}.directory-table{padding:0 18px}.directory-form-panel{padding:19px}.directory-choice{padding:19px}.directory-panel .directory-pagination:not(:empty){padding:15px 18px}}
+/* Inquiry review and customer progress are displayed independently. */
+.customer-status-list{display:flex;align-items:flex-start;flex-direction:column;gap:5px}
+.customer-review-status{display:inline-flex;align-items:center;border-radius:99px;padding:5px 10px;font-size:10px;font-weight:750;white-space:nowrap}
+.customer-review-pending{color:#8a5b08;background:#fff0c9;text-decoration:none}.customer-review-pending:hover{color:#704900;text-decoration:underline}.customer-review-complete{color:#28694f;background:#e7f4ed}

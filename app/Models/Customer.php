@@ -13,4 +13,5 @@ class Customer extends Model
     public function assessments(): HasMany { return $this->hasMany(SolarAssessment::class); }
     public function quotations(): HasMany { return $this->hasMany(Quotation::class); }
     public function jobOrders(): HasMany { return $this->hasMany(JobOrder::class); }
+    public function solarInquiries(): HasMany { return $this->hasMany(SolarInquiry::class); }
 }
