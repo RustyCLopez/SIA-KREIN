@@ -71,6 +71,49 @@ class SolarInquiryTest extends TestCase
         $this->assertDatabaseCount('customers', 0);
     }
 
+    public function test_custom_appliances_are_saved_with_the_inquiry_for_admin_review(): void
+    {
+        $data = $this->inquiryData();
+        $data['custom_appliances'] = [['name' => 'Water pump', 'watts' => 200, 'hours' => 5]];
+        $this->post(route('guide.inquiry'), $data)->assertSessionHasNoErrors();
+        $inquiry = SolarInquiry::firstOrFail();
+        $this->assertEquals(75, $inquiry->estimate['appliance_monthly_kwh']);
+        $this->assertEquals(175, $inquiry->estimate['total_monthly_kwh']);
+        $custom = collect($inquiry->appliances)->firstWhere('name', 'Water pump');
+        $this->assertNotNull($custom);
+        $this->assertEquals(200, $custom['watts']);
+        $this->assertEquals(5, $custom['hours_per_day']);
+        $this->assertEquals(1, $custom['quantity']);
+        $this->actingAs(User::factory()->create())->get(route('inquiries.index'))->assertOk()
+            ->assertSee('Water pump')->assertSee('200 W')->assertSee('5 h/day')->assertSee('175.00 kWh/mo');
+    }
+
+    public function test_tampered_custom_appliances_are_rejected_by_inquiry_submission(): void
+    {
+        $data = $this->inquiryData();
+        $data['custom_appliances'] = [['name' => 'Pump', 'watts' => -10, 'hours' => 25]];
+        $this->post(route('guide.inquiry'), $data)
+            ->assertSessionHasErrors(['custom_appliances.0.watts', 'custom_appliances.0.hours']);
+        $this->assertDatabaseCount('solar_inquiries', 0);
+    }
+
+    public function test_custom_appliance_is_preserved_when_contact_validation_fails(): void
+    {
+        $data = $this->inquiryData();
+        $data['custom_appliances'] = [['name' => 'Water pump', 'watts' => 200, 'hours' => 5]];
+        $query = http_build_query([
+            'provider' => $data['provider'], 'monthly_bill' => $data['monthly_bill'],
+            'appliances' => $data['appliances'], 'custom_appliances' => $data['custom_appliances'],
+        ]);
+        $data['full_name'] = '';
+        $this->from('/solar-estimate?'.$query)->post(route('guide.inquiry'), $data)
+            ->assertSessionHasErrors('full_name')->assertRedirect('/solar-estimate?'.$query);
+        $this->get('/solar-estimate?'.$query)->assertOk()->assertSee('Please check your inquiry details')
+            ->assertSee('custom_appliances[0][name]', false)->assertSee('Water pump')
+            ->assertSee('75.00 kWh/mo');
+        $this->assertDatabaseCount('solar_inquiries', 0);
+    }
+
     public function test_system_preferences_are_saved_and_visible_to_admin(): void
     {
         foreach (['Grid Tie', 'Hybrid', 'Off Grid', 'Not sure yet'] as $type) {

@@ -18,6 +18,24 @@
         @foreach($catalog as $key => $item)
         <div class="appliance"><div><strong>{{ $item['name'] }}</strong><span>{{ $item['watts'] }} W sample</span></div><div><label for="quantity-{{ $key }}">Quantity</label><input id="quantity-{{ $key }}" name="appliances[{{ $key }}][quantity]" type="number" min="0" max="100" step="1" value="{{ request('appliances.'.$key.'.quantity', 0) }}"></div><div><label for="hours-{{ $key }}">Hours / day</label><input id="hours-{{ $key }}" name="appliances[{{ $key }}][hours]" type="number" min="0" max="24" step="0.25" value="{{ request('appliances.'.$key.'.hours', 8) }}"></div></div>
         @endforeach
+        <div class="custom-appliances">
+            <h3>Other appliances</h3>
+            <p class="hint">Adding something not listed above? Enter its name, estimated watts and hours used per day. Add one row per appliance. You can check the appliance label or manual for its wattage.</p>
+            @php
+                $customInputs = request('custom_appliances', []);
+                $customInputs = is_array($customInputs) ? array_slice(array_values($customInputs), 0, 20) : [];
+            @endphp
+            <div id="custom-appliance-list">
+                @foreach($customInputs as $customAppliance)
+                    @include('guide.partials.custom-appliance', ['index' => $loop->index, 'appliance' => is_array($customAppliance) ? $customAppliance : []])
+                @endforeach
+            </div>
+            <template id="custom-appliance-template">
+                @include('guide.partials.custom-appliance', ['index' => '__INDEX__', 'appliance' => []])
+            </template>
+            <button type="button" class="add-appliance" id="add-custom-appliance">+ Add other appliance</button>
+            <p class="hint" id="custom-appliance-limit" hidden>You can add up to 20 other appliances.</p>
+        </div>
     </section>
     <section class="card system-choice-card">
         <fieldset class="system-choices">
@@ -61,5 +79,38 @@ function updatePreview() {
 }
 provider.addEventListener('change', () => { if (provider.value === 'Other') rate.value = ''; updatePreview(); });
 bill.addEventListener('input', updatePreview); rate.addEventListener('input', updatePreview); updatePreview();
+
+const customList = document.getElementById('custom-appliance-list');
+const customTemplate = document.getElementById('custom-appliance-template');
+const addCustomButton = document.getElementById('add-custom-appliance');
+const customLimit = document.getElementById('custom-appliance-limit');
+let nextCustomIndex = customList.children.length;
+function updateCustomLimit() {
+    const full = customList.children.length >= 20;
+    addCustomButton.disabled = full;
+    customLimit.hidden = !full;
+}
+addCustomButton.addEventListener('click', () => {
+    if (customList.children.length >= 20) return;
+    const row = customTemplate.content.cloneNode(true);
+    row.querySelectorAll('[id], [name], [for]').forEach(element => {
+        ['id', 'name', 'for'].forEach(attribute => {
+            if (element.hasAttribute(attribute)) element.setAttribute(attribute, element.getAttribute(attribute).replace('__INDEX__', nextCustomIndex));
+        });
+    });
+    nextCustomIndex++;
+    const nameInput = row.querySelector('input');
+    customList.appendChild(row);
+    updateCustomLimit();
+    nameInput.focus();
+});
+customList.addEventListener('click', event => {
+    const removeButton = event.target.closest('[data-remove-custom]');
+    if (!removeButton) return;
+    removeButton.closest('.custom-appliance-row').remove();
+    updateCustomLimit();
+    addCustomButton.focus();
+});
+updateCustomLimit();
 </script>
 @endpush

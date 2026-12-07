@@ -75,4 +75,55 @@ class CustomerGuideTest extends TestCase
         $this->assertSame(270.0, $estimate['total_monthly_kwh']);
         $this->assertNotNull($estimate['estimated_total_cost']);
     }
+
+    public function test_custom_appliances_are_added_to_the_estimate_and_preserved(): void
+    {
+        $data = [
+            'provider' => 'DECORP', 'monthly_bill' => 1210,
+            'appliances' => ['fan' => ['quantity' => 2, 'hours' => 10]],
+            'custom_appliances' => [['name' => 'Water pump', 'watts' => 200, 'hours' => 5]],
+        ];
+        $query = http_build_query($data);
+        $this->get('/solar-estimate?'.$query)->assertOk()
+            ->assertSee('100.00 kWh/mo')->assertSee('75.00 kWh/mo')->assertSee('175.00 kWh/mo')
+            ->assertSee('custom_appliances[0][name]', false)->assertSee('Water pump')
+            ->assertSee('custom_appliances[0][watts]', false)->assertSee('custom_appliances[0][hours]', false)
+            ->assertSee('custom_appliances%5B0%5D%5Bname%5D=Water+pump', false);
+        $this->get('/?'.$query)->assertOk()->assertSee('Water pump')
+            ->assertSee('custom_appliances[0][name]', false);
+    }
+
+    public function test_invalid_custom_appliances_are_rejected(): void
+    {
+        $base = ['provider' => 'DECORP', 'monthly_bill' => 1210];
+        $invalid = [
+            ['name' => '', 'watts' => 200, 'hours' => 5],
+            ['name' => str_repeat('a', 101), 'watts' => 200, 'hours' => 5],
+            ['name' => 'Pump', 'watts' => 0, 'hours' => 5],
+            ['name' => 'Pump', 'watts' => 100001, 'hours' => 5],
+            ['name' => 'Pump', 'watts' => 'invalid', 'hours' => 5],
+            ['name' => 'Pump', 'watts' => 200, 'hours' => 0],
+            ['name' => 'Pump', 'watts' => 200, 'hours' => 25],
+        ];
+        foreach ($invalid as $appliance) {
+            $this->get('/solar-estimate?'.http_build_query($base + ['custom_appliances' => [$appliance]]))
+                ->assertOk()->assertSee('Please check your inputs');
+        }
+        $this->get('/solar-estimate?'.http_build_query($base + [
+            'custom_appliances' => array_fill(0, 21, ['name' => 'Pump', 'watts' => 200, 'hours' => 5]),
+        ]))->assertOk()->assertSee('Please check your inputs');
+    }
+
+    public function test_multiple_custom_appliances_are_escaped_and_counted(): void
+    {
+        $this->get('/solar-estimate?'.http_build_query([
+            'provider' => 'DECORP', 'monthly_bill' => 1210,
+            'custom_appliances' => [
+                ['name' => 'Pump <special>', 'watts' => 200, 'hours' => 5],
+                ['name' => 'Extra fan', 'watts' => 100, 'hours' => 10],
+            ],
+        ]))->assertOk()->assertSee('60.00 kWh/mo')->assertSee('160.00 kWh/mo')
+            ->assertSee('Pump &lt;special&gt;', false)->assertDontSee('Pump <special>', false)
+            ->assertSee('Extra fan');
+    }
 }

@@ -44,7 +44,7 @@
                 <div><span>Suggested system</span><strong>{{ number_format($inquiry->estimate['recommended_kw'], 2) }} kW</strong></div>
                 <div><span>Grid-tie baseline cost (excludes battery)</span><strong>₱{{ number_format($inquiry->estimate['estimated_total_cost'], 2) }}</strong></div>
             </div>
-            @if(count($inquiry->appliances))<div class="inquiry-appliances"><strong>Planned appliances:</strong> @foreach($inquiry->appliances as $appliance){{ $appliance['name'] }} ({{ $appliance['quantity'] }} × {{ $appliance['hours_per_day'] }} h/day){{ $loop->last ? '' : ', ' }}@endforeach</div>@endif
+            @if(count($inquiry->appliances))<div class="inquiry-appliances"><strong>Planned appliances:</strong> @foreach($inquiry->appliances as $appliance){{ $appliance['name'] }} ({{ $appliance['quantity'] }} × @if(isset($appliance['watts'])){{ $appliance['watts'] }} W × @endif{{ $appliance['hours_per_day'] }} h/day){{ $loop->last ? '' : ', ' }}@endforeach</div>@endif
             <p class="inquiry-disclaimer">Preliminary estimate only; a site assessment and quotation are still needed.</p>
         </div>
         @if($inquiry->status === 'New')

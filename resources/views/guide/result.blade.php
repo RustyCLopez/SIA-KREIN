@@ -6,7 +6,15 @@
     <div class="metric"><span>From monthly bill</span><strong>{{ number_format($estimate['bill_monthly_kwh'], 2) }} kWh/mo</strong></div>
     <div class="metric"><span>Added appliances</span><strong>{{ number_format($estimate['appliance_monthly_kwh'], 2) }} kWh/mo</strong></div>
     <div class="metric total"><span>Estimated total</span><strong>{{ number_format($estimate['total_monthly_kwh'], 2) }} kWh/mo</strong></div>
-</div><p class="hint">Assumes 30 days per month. New appliances add {{ number_format($estimate['appliance_daily_kwh'], 2) }} kWh per day.</p></section>
+</div><p class="hint">Assumes 30 days per month. New appliances add {{ number_format($estimate['appliance_daily_kwh'], 2) }} kWh per day.</p>
+@if(!empty($data['custom_appliances']))
+    <div class="custom-summary"><strong>Other appliances included</strong><ul>
+        @foreach($data['custom_appliances'] as $appliance)
+            <li>{{ $appliance['name'] }} &middot; {{ $appliance['watts'] }} W &middot; {{ $appliance['hours'] }} hours/day</li>
+        @endforeach
+    </ul></div>
+@endif
+</section>
 <section class="card"><h2>Your estimated solar system</h2><p>Your preferred system: <strong>{{ $data['system_type'] ?? 'Not sure yet' }}</strong>. The figures below are an illustrative grid-tie starting point based on 550 W panels and sample installation pricing; your final design may differ.</p><div class="metrics">
     <div class="metric"><span>Grid-tie baseline capacity</span><strong>{{ number_format($estimate['recommended_kw'], 2) }} kW</strong></div>
     <div class="metric"><span>Approximate panels</span><strong>{{ $estimate['panel_count'] }} panels</strong></div>
@@ -27,6 +35,11 @@
         @foreach($data['appliances'] ?? [] as $key => $appliance)
             <input type="hidden" name="appliances[{{ $key }}][quantity]" value="{{ $appliance['quantity'] ?? 0 }}">
             <input type="hidden" name="appliances[{{ $key }}][hours]" value="{{ $appliance['hours'] ?? 0 }}">
+        @endforeach
+        @foreach($data['custom_appliances'] ?? [] as $index => $appliance)
+            <input type="hidden" name="custom_appliances[{{ $index }}][name]" value="{{ $appliance['name'] }}">
+            <input type="hidden" name="custom_appliances[{{ $index }}][watts]" value="{{ $appliance['watts'] }}">
+            <input type="hidden" name="custom_appliances[{{ $index }}][hours]" value="{{ $appliance['hours'] }}">
         @endforeach
         <div class="grid inquiry-grid">
             <div><label for="full_name">Full name *</label><input id="full_name" name="full_name" value="{{ old('full_name') }}" maxlength="150" autocomplete="name" required></div>

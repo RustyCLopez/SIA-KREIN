@@ -16,6 +16,11 @@ class CustomerGuideEstimate
             'appliances' => 'nullable|array|max:9',
             'appliances.*.quantity' => 'nullable|integer|min:0|max:100',
             'appliances.*.hours' => 'required_with:appliances.*.quantity|numeric|min:0|max:24',
+            'custom_appliances' => 'nullable|array|max:20',
+            'custom_appliances.*' => 'required|array:name,watts,hours',
+            'custom_appliances.*.name' => 'required|string|max:100',
+            'custom_appliances.*.watts' => 'required|numeric|min:0.01|max:100000',
+            'custom_appliances.*.hours' => 'required|numeric|min:0.01|max:24',
         ];
     }
 
@@ -36,6 +41,17 @@ class CustomerGuideEstimate
                     'is_planned' => true,
                 ];
             }
+        }
+        foreach ($data['custom_appliances'] ?? [] as $item) {
+            // Each custom row represents one planned appliance. The user's
+            // estimate is recalculated on the server along with catalog items.
+            $appliances[] = [
+                'name' => $item['name'],
+                'watts' => (float) $item['watts'],
+                'quantity' => 1,
+                'hours_per_day' => (float) $item['hours'],
+                'is_planned' => true,
+            ];
         }
         $estimate = $service->estimate([
             'monthly_bill' => $data['monthly_bill'], 'provider_rate' => $rate,
