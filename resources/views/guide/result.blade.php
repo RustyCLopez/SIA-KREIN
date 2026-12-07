@@ -1,7 +1,7 @@
 @extends('guide.layout')
 @section('title', 'Your solar estimate')
 @section('content')
-<div class="hero"><div class="eyebrow">Your preliminary estimate</div><h1>Here's your solar starting point.</h1><p>Based on your {{ $data['provider'] }} bill of ₱{{ number_format($data['monthly_bill'], 2) }} at ₱{{ number_format($rate, 2) }}/kWh, plus the new appliances you selected.</p></div>
+<div class="hero"><div class="eyebrow">Your preliminary estimate</div><h1>Here's your solar starting point.</h1><p>Based on your {{ $data['provider'] }} bill of ₱{{ number_format($data['monthly_bill'], 2) }} using ₱{{ number_format($rate, 4) }}/kWh, plus the new appliances you selected. This rate is an estimate and should be checked against your bill.</p></div>
 <section class="card"><h2>Your estimated energy use</h2><p>Bill consumption and planned appliances are shown separately.</p><div class="metrics">
     <div class="metric"><span>From monthly bill</span><strong>{{ number_format($estimate['bill_monthly_kwh'], 2) }} kWh/mo</strong></div>
     <div class="metric"><span>Added appliances</span><strong>{{ number_format($estimate['appliance_monthly_kwh'], 2) }} kWh/mo</strong></div>

@@ -18,10 +18,55 @@ class SolarInquiryTest extends TestCase
             'full_name' => 'Juan Customer', 'phone' => '09123456789',
             'email' => 'juan@example.com', 'address' => 'Test address',
             'message' => 'I am interested in solar.',
-            'provider' => 'DECORP', 'monthly_bill' => 1210, 'provider_rate' => 1,
+            'provider' => 'DECORP', 'monthly_bill' => 1210, 'provider_rate' => 12.10,
             'appliances' => ['fan' => ['quantity' => 2, 'hours' => 10]],
             'estimated_total_cost' => 1,
         ];
+    }
+
+    public function test_customer_rate_is_recalculated_saved_and_visible_to_admin(): void
+    {
+        $data = $this->inquiryData();
+        $data['provider_rate'] = 12.3456;
+        $data['monthly_bill'] = 1234.56;
+        $data['estimated_total_cost'] = 1;
+        $this->post(route('guide.inquiry'), $data)->assertSessionHasNoErrors();
+
+        $inquiry = SolarInquiry::firstOrFail();
+        $this->assertEquals(12.3456, $inquiry->provider_rate);
+        $this->assertEquals(100, $inquiry->estimate['bill_monthly_kwh']);
+        $this->assertEquals(145, $inquiry->estimate['total_monthly_kwh']);
+        $this->assertNotEquals(1, $inquiry->estimate['estimated_total_cost']);
+        $this->actingAs(User::factory()->create())->get(route('inquiries.index'))
+            ->assertOk()->assertSee('12.3456')->assertSee('145.00 kWh/mo');
+    }
+
+    public function test_missing_known_provider_rate_uses_legacy_default_for_inquiry(): void
+    {
+        $data = $this->inquiryData();
+        unset($data['provider_rate']);
+        $this->post(route('guide.inquiry'), $data)->assertSessionHasNoErrors();
+        $inquiry = SolarInquiry::firstOrFail();
+        $this->assertEquals(12.10, $inquiry->provider_rate);
+        $this->assertEquals(100, $inquiry->estimate['bill_monthly_kwh']);
+    }
+
+    public function test_inquiry_rejects_invalid_rates_and_other_without_rate(): void
+    {
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+        foreach (['PANELCO', 'DECORP', 'Other'] as $provider) {
+            foreach ([0, -1, 1001, 'invalid', 12.34567] as $rate) {
+                $data = $this->inquiryData();
+                $data['provider'] = $provider;
+                $data['provider_rate'] = $rate;
+                $this->post(route('guide.inquiry'), $data)->assertSessionHasErrors('provider_rate');
+            }
+        }
+        $data = $this->inquiryData();
+        $data['provider'] = 'Other';
+        unset($data['provider_rate']);
+        $this->post(route('guide.inquiry'), $data)->assertSessionHasErrors('provider_rate');
+        $this->assertDatabaseCount('solar_inquiries', 0);
     }
 
     public function test_guest_can_submit_inquiry_and_admin_can_review_it(): void

@@ -9,10 +9,10 @@
     <section class="card"><h2>1. Your electricity bill</h2><p>We estimate monthly energy use by dividing your bill by the provider rate.</p>
         <div class="grid">
             <div><label for="provider">Electricity provider</label><select id="provider" name="provider" required><option value="">Select provider</option>@foreach(['PANELCO','DECORP','Other'] as $provider)<option value="{{ $provider }}" @selected(request('provider') === $provider)>{{ $provider }}</option>@endforeach</select></div>
-            <div><label for="bill">Monthly bill (₱)</label><input id="bill" name="monthly_bill" type="number" min="0.01" max="10000000" step="0.01" required value="{{ request('monthly_bill') }}" placeholder="e.g. 3000"></div>
-            <div id="rate-field"><label for="rate">Provider rate (₱/kWh)</label><input id="rate" name="provider_rate" type="number" min="0.01" max="1000" step="0.0001" value="{{ request('provider_rate') }}" placeholder="Enter rate from your bill"><p class="hint">For other providers, enter the rate shown on your bill.</p></div>
+            <div><label for="bill">Monthly bill (₱)</label><input id="bill" name="monthly_bill" type="number" min="0.01" max="10000000" step="0.01" required value="{{ request('monthly_bill') }}" placeholder="e.g. 3000"><p class="hint">Use current electricity charges, excluding arrears and one-time fees where shown.</p></div>
+            <div id="rate-field"><label for="rate">Rate used for estimate (₱/kWh)</label><input id="rate" name="provider_rate" type="number" min="0.01" max="1000" step="0.0001" required value="{{ request('provider_rate') }}" placeholder="Enter your rate"><p class="hint">You can change this rate for any provider.</p></div>
             <div><label>Estimated bill consumption</label><div class="reading" id="bill-preview" aria-live="polite">Select a provider and enter your bill.</div></div>
-        </div><p class="hint">PANELCO and DECORP use sample rates provided for this guide. Actual rates and bill charges can vary.</p>
+        </div><p class="hint">The suggested PANELCO and DECORP rates are sample values, not verified current rates. For an approximate effective rate, divide current electricity charges by the billed kWh for the same period; exclude arrears and one-time fees if shown. You can also check with your utility. Rates and charges can change each month.</p>
     </section>
     <section class="card"><h2>2. New appliances you plan to add</h2><p>Select quantities and daily hours. Existing appliances already included in your bill should stay at zero to avoid double counting. Wattages below are typical examples.</p>
         @foreach($catalog as $key => $item)
@@ -70,14 +70,17 @@
 const provider = document.getElementById('provider'), bill = document.getElementById('bill'), rate = document.getElementById('rate'), preview = document.getElementById('bill-preview');
 const providerRates = @json(['PANELCO' => config('customer_guide.panelco_rate'), 'DECORP' => config('customer_guide.decorp_rate')]);
 function updatePreview() {
-    const fixedRate = providerRates[provider.value];
-    rate.readOnly = fixedRate !== undefined;
-    rate.required = provider.value === 'Other';
-    if (fixedRate !== undefined) rate.value = fixedRate.toFixed(2);
     const amount = Number(bill.value), price = Number(rate.value);
-    preview.textContent = amount > 0 && price > 0 ? `${(amount / price).toFixed(2)} kWh / month · ₱${price.toFixed(2)} / kWh` : 'Select a provider and enter your bill and rate.';
+    preview.textContent = amount > 0 && price > 0 ? `${(amount / price).toFixed(2)} kWh / month · ₱${price.toFixed(4)} / kWh` : 'Select a provider and enter your bill and rate.';
 }
-provider.addEventListener('change', () => { if (provider.value === 'Other') rate.value = ''; updatePreview(); });
+provider.addEventListener('change', () => {
+    const suggestedRate = providerRates[provider.value];
+    rate.value = suggestedRate === undefined ? '' : Number(suggestedRate).toFixed(2);
+    updatePreview();
+});
+if (!@json(request()->query->has('provider_rate')) && provider.value && rate.value === '' && providerRates[provider.value] !== undefined) {
+    rate.value = Number(providerRates[provider.value]).toFixed(2);
+}
 bill.addEventListener('input', updatePreview); rate.addEventListener('input', updatePreview); updatePreview();
 
 const customList = document.getElementById('custom-appliance-list');

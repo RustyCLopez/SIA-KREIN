@@ -18,11 +18,47 @@ class CustomerGuideTest extends TestCase
             ->assertSee('285.00 kWh/mo')->assertSee('₱181,500.00');
     }
 
-    public function test_decorp_rate_is_calculated_on_the_server(): void
+    public function test_entered_rates_are_used_for_all_providers_and_preserved(): void
     {
-        $this->get('/solar-estimate?'.http_build_query([
-            'provider' => 'DECORP', 'monthly_bill' => 1210, 'provider_rate' => 1,
-        ]))->assertOk()->assertSee('100.00 kWh/mo')->assertSee('₱12.10');
+        foreach (['PANELCO', 'DECORP', 'Other'] as $provider) {
+            $query = http_build_query([
+                'provider' => $provider, 'monthly_bill' => 1210, 'provider_rate' => 5,
+            ]);
+            $this->get('/solar-estimate?'.$query)->assertOk()
+                ->assertSee('242.00 kWh/mo')->assertSee('151,250.00')
+                ->assertSee('name="provider_rate" value="5"', false)
+                ->assertSee('provider_rate=5', false);
+        }
+    }
+
+    public function test_missing_known_provider_rates_use_legacy_sample_rates(): void
+    {
+        $this->get('/solar-estimate?provider=DECORP&monthly_bill=1210')
+            ->assertOk()->assertSee('100.00 kWh/mo');
+        $this->get('/solar-estimate?provider=PANELCO&monthly_bill=1250')
+            ->assertOk()->assertSee('100.00 kWh/mo');
+    }
+
+    public function test_precise_rate_is_used_and_preserved(): void
+    {
+        $query = http_build_query([
+            'provider' => 'DECORP', 'monthly_bill' => 1234.56, 'provider_rate' => 12.3456,
+        ]);
+        $this->get('/solar-estimate?'.$query)->assertOk()
+            ->assertSee('100.00 kWh/mo')->assertSee('12.3456')
+            ->assertSee('name="provider_rate" value="12.3456"', false);
+        $this->get('/?'.$query)->assertOk()->assertSee('12.3456');
+    }
+
+    public function test_invalid_rates_are_rejected_for_every_provider(): void
+    {
+        foreach (['PANELCO', 'DECORP', 'Other'] as $provider) {
+            foreach ([0, -1, 1001, 'invalid', 12.34567] as $rate) {
+                $this->get('/solar-estimate?'.http_build_query([
+                    'provider' => $provider, 'monthly_bill' => 1210, 'provider_rate' => $rate,
+                ]))->assertOk()->assertSee('Please check your inputs');
+            }
+        }
     }
 
     public function test_other_provider_needs_a_rate_and_invalid_inputs_are_rejected(): void
