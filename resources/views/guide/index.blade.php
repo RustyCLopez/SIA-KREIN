@@ -1,18 +1,45 @@
 @extends('guide.layout')
 @section('title', 'Customer solar guide')
 @section('content')
-<div class="hero"><div class="eyebrow">A brighter way to plan</div><h1>See what solar could look like for your home.</h1><p>Enter your monthly electricity bill and any new appliances you plan to add. Get a preliminary solar size and cost estimate in just a few steps. No login needed.</p></div>
+<div class="hero"><div class="eyebrow">A brighter way to plan</div><h1>See what solar could look like for your home.</h1><p>Enter your electricity bill and any new appliances you plan to add. Get a preliminary solar size and cost estimate in just a few steps. No login needed.</p></div>
 @if(isset($errors) && $errors->any())
     <div class="errors" role="alert"><strong>Please check your inputs.</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
 @endif
 <form action="{{ route('guide.estimate') }}" method="get">
-    <section class="card"><h2>1. Your electricity bill</h2><p>We estimate monthly energy use by dividing your bill by the provider rate.</p>
-        <div class="grid">
-            <div><label for="provider">Electricity provider</label><select id="provider" name="provider" required><option value="">Select provider</option>@foreach(['PANELCO','DECORP','Other'] as $provider)<option value="{{ $provider }}" @selected(request('provider') === $provider)>{{ $provider }}</option>@endforeach</select></div>
-            <div><label for="bill">Monthly bill (₱)</label><input id="bill" name="monthly_bill" type="number" min="0.01" max="10000000" step="0.01" required value="{{ request('monthly_bill') }}" placeholder="e.g. 3000"><p class="hint">Use current electricity charges, excluding arrears and one-time fees where shown.</p></div>
-            <div id="rate-field"><label for="rate">Rate used for estimate (₱/kWh)</label><input id="rate" name="provider_rate" type="number" min="0.01" max="1000" step="0.0001" required value="{{ request('provider_rate') }}" placeholder="Enter your rate"><p class="hint">You can change this rate for any provider.</p></div>
-            <div><label>Estimated bill consumption</label><div class="reading" id="bill-preview" aria-live="polite">Select a provider and enter your bill.</div></div>
-        </div><p class="hint">The suggested PANELCO and DECORP rates are sample values, not verified current rates. For an approximate effective rate, divide current electricity charges by the billed kWh for the same period; exclude arrears and one-time fees if shown. You can also check with your utility. Rates and charges can change each month.</p>
+    <section class="card bill-card" aria-labelledby="bill-section-title">
+        <div class="bill-heading">
+            <span class="bill-heading-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12v17l-2-1.5-2 1.5-2-1.5-2 1.5L8 19l-2 1.5v-17Z"/><path d="M9 8h6M9 11.5h6M9 15h3"/></svg>
+            </span>
+            <div>
+                <span class="bill-kicker">STEP 01 &nbsp; / &nbsp; YOUR USAGE</span>
+                <h2 id="bill-section-title">Your electricity bill</h2>
+            </div>
+        </div>
+        <div class="bill-grid">
+            <div class="bill-field">
+                <label for="provider">Electricity provider</label>
+                <select id="provider" name="provider" required><option value="">Select provider</option>@foreach(['PANELCO','DECORP','Other'] as $provider)<option value="{{ $provider }}" @selected(request('provider') === $provider)>{{ $provider }}</option>@endforeach</select>
+            </div>
+            <div class="bill-field">
+                <label for="bill">Bill amount (₱, about 30 days)</label>
+                <div class="bill-input-wrap bill-input-prefix">
+                    <span class="bill-input-unit" aria-hidden="true">₱</span>
+                    <input id="bill" name="monthly_bill" type="number" inputmode="decimal" min="0.01" max="10000000" step="0.01" required value="{{ request('monthly_bill') }}" placeholder="e.g. 3000">
+                </div>
+            </div>
+            <div class="bill-field" id="rate-field">
+                <label for="rate">Rate used for estimate (₱/kWh)</label>
+                <div class="bill-input-wrap bill-input-suffix">
+                    <input id="rate" name="provider_rate" type="number" inputmode="decimal" min="0.01" max="1000" step="0.0001" required value="{{ request('provider_rate') }}" placeholder="Enter your rate">
+                    <span class="bill-input-unit" aria-hidden="true">₱/kWh</span>
+                </div>
+            </div>
+            <div class="bill-result" aria-labelledby="bill-result-label">
+                <div class="bill-result-top"><span class="bill-result-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 5 13h6l-1 9 9-12h-6l0-8Z"/></svg></span><span id="bill-result-label">Estimated bill consumption</span></div>
+                <output class="reading" id="bill-preview" aria-live="polite">Enter bill amount and rate.</output>
+            </div>
+        </div>
     </section>
     <section class="card"><h2>2. New appliances you plan to add</h2><p>Select quantities and daily hours. Existing appliances already included in your bill should stay at zero to avoid double counting. Wattages below are typical examples.</p>
         @foreach($catalog as $key => $item)
@@ -71,15 +98,15 @@ const provider = document.getElementById('provider'), bill = document.getElement
 const providerRates = @json(['PANELCO' => config('customer_guide.panelco_rate'), 'DECORP' => config('customer_guide.decorp_rate')]);
 function updatePreview() {
     const amount = Number(bill.value), price = Number(rate.value);
-    preview.textContent = amount > 0 && price > 0 ? `${(amount / price).toFixed(2)} kWh / month · ₱${price.toFixed(4)} / kWh` : 'Select a provider and enter your bill and rate.';
+    preview.textContent = amount > 0 && price > 0 ? `${(amount / price).toFixed(2)} kWh / month` : 'Enter bill amount and rate.';
 }
 provider.addEventListener('change', () => {
     const suggestedRate = providerRates[provider.value];
-    rate.value = suggestedRate === undefined ? '' : Number(suggestedRate).toFixed(2);
+    rate.value = suggestedRate === undefined ? '' : Number(suggestedRate).toFixed(4);
     updatePreview();
 });
 if (!@json(request()->query->has('provider_rate')) && provider.value && rate.value === '' && providerRates[provider.value] !== undefined) {
-    rate.value = Number(providerRates[provider.value]).toFixed(2);
+    rate.value = Number(providerRates[provider.value]).toFixed(4);
 }
 bill.addEventListener('input', updatePreview); rate.addEventListener('input', updatePreview); updatePreview();
 

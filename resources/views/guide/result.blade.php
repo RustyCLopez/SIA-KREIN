@@ -3,10 +3,10 @@
 @section('content')
 <div class="hero"><div class="eyebrow">Your preliminary estimate</div><h1>Here's your solar starting point.</h1><p>Based on your {{ $data['provider'] }} bill of ₱{{ number_format($data['monthly_bill'], 2) }} using ₱{{ number_format($rate, 4) }}/kWh, plus the new appliances you selected. This rate is an estimate and should be checked against your bill.</p></div>
 <section class="card"><h2>Your estimated energy use</h2><p>Bill consumption and planned appliances are shown separately.</p><div class="metrics">
-    <div class="metric"><span>From monthly bill</span><strong>{{ number_format($estimate['bill_monthly_kwh'], 2) }} kWh/mo</strong></div>
+    <div class="metric"><span>From bill</span><strong>{{ number_format($estimate['bill_monthly_kwh'], 2) }} kWh/mo</strong></div>
     <div class="metric"><span>Added appliances</span><strong>{{ number_format($estimate['appliance_monthly_kwh'], 2) }} kWh/mo</strong></div>
     <div class="metric total"><span>Estimated total</span><strong>{{ number_format($estimate['total_monthly_kwh'], 2) }} kWh/mo</strong></div>
-</div><p class="hint">Assumes 30 days per month. New appliances add {{ number_format($estimate['appliance_daily_kwh'], 2) }} kWh per day.</p>
+</div><p class="hint">Assumes the bill covers about 30 days and uses 30 days per month for the estimate. New appliances add {{ number_format($estimate['appliance_daily_kwh'], 2) }} kWh per day.</p>
 @if(!empty($data['custom_appliances']))
     <div class="custom-summary"><strong>Other appliances included</strong><ul>
         @foreach($data['custom_appliances'] as $appliance)

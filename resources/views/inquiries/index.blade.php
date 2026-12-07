@@ -36,7 +36,7 @@
             <div class="inquiry-estimate-grid">
                 <div><span>Preferred solar type</span><strong>{{ $inquiry->system_type ?: 'Not specified' }}</strong></div>
                 <div><span>Provider</span><strong>{{ $inquiry->provider }}</strong></div>
-                <div><span>Monthly bill</span><strong>₱{{ number_format($inquiry->monthly_bill, 2) }}/mo</strong></div>
+                <div><span>Bill amount</span><strong>₱{{ number_format($inquiry->monthly_bill, 2) }}</strong></div>
                 <div><span>Rate used</span><strong>₱{{ number_format($inquiry->provider_rate, 4) }}/kWh</strong></div>
                 <div><span>Total use</span><strong>{{ number_format($inquiry->estimate['total_monthly_kwh'], 2) }} kWh/mo</strong></div>
                 <div><span>Bill use</span><strong>{{ number_format($inquiry->estimate['bill_monthly_kwh'], 2) }} kWh/mo</strong></div>
